@@ -28,6 +28,7 @@ Dit repository bevat het strategische masterdocument dat dient als basis voor:
 | 10 | [MVP, roadmap & validatie](docs/10-mvp-roadmap-validatie.md) | MVP-scope, fasering, validatieplan | Roadmap, PRD |
 | 11 | [Go-to-market, risico's & investeringscase](docs/11-gtm-risicos-investering.md) | GTM, risicoregister, investeerbaarheid, implementatieplan | Businessplan, IM |
 | 12 | [Core-onderdelen & moduleprioritering](docs/12-core-en-moduleprioritering.md) | Core-test, alle modules ingedeeld (MVP / fase 3 / later / nooit), uitbreidingspaden en tweede product, validatie-oefeningen | PRD, roadmap |
+| 13 | [Interviewscript discovery](docs/13-interviewscript.md) | Scripts per persona, buy-a-feature-kaarten, audit-walkthrough, notitie- en synthesetemplates, go/no-go | Validatie (fase 0) |
 
 ## Status en aannames
 
