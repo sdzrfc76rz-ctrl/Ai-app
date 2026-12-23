@@ -27,6 +27,7 @@ Dit repository bevat het strategische masterdocument dat dient als basis voor:
 | 09 | [Financieel model](docs/09-financieel-model.md) | Vier scenario's, unit economics, burn, break-even | FM, IM |
 | 10 | [MVP, roadmap & validatie](docs/10-mvp-roadmap-validatie.md) | MVP-scope, fasering, validatieplan | Roadmap, PRD |
 | 11 | [Go-to-market, risico's & investeringscase](docs/11-gtm-risicos-investering.md) | GTM, risicoregister, investeerbaarheid, implementatieplan | Businessplan, IM |
+| 12 | [Core-onderdelen & moduleprioritering](docs/12-core-en-moduleprioritering.md) | Core-test, alle modules ingedeeld (MVP / fase 3 / later / nooit), uitbreidingspaden en tweede product, validatie-oefeningen | PRD, roadmap |
 
 ## Status en aannames
 
