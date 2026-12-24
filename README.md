@@ -36,3 +36,7 @@ Dit repository bevat het strategische masterdocument dat dient als basis voor:
 - De oorspronkelijke Product Vision en Functional Design Specification uit het ChatGPT-traject waren **niet beschikbaar**. Dit document is gebaseerd op de contextexport en expliciet benoemde aannames (zie [00 §7](docs/00-executive-assessment.md#7-aannames)).
 - Concurrentie-, prijs- en marktcijfers zijn **indicatief** (publieke informatie en marktkennis tot en met 2026) en moeten voor gebruik in een investeringsmemorandum worden geverifieerd.
 - Juridische analyses (AVG, EU AI Act) zijn geen juridisch advies; laat ze vóór de commerciële lancering toetsen door een privacy-/IT-jurist.
+
+## Prototype
+
+`prototype/index.html` — klikbaar prototype (fictieve gegevens) voor een hoofdaannemer op een farma-site met onderaannemers: overzicht, melden, LMRA, acties, onderaannemers, HSE-weekrapport voor de opdrachtgever en een feedbackformulier.

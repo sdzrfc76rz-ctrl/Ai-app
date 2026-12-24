@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMS Nexus prototype</title>
+<meta name="claude:search" content="Klikbaar prototype van een veiligheids- en compliance-app voor een hoofdaannemer op een bouwplaats met onderaannemers. Je meldt onveilige situaties via de telefoon, doet een digitale LMRA, volgt acties op, bekijkt de status van onderaannemers en een weekrapport voor de opdrachtgever. Ziet eruit als een zakelijke SaaS-app met zijbalk, statuskaarten en formulieren; ook wel QHSE-software, EHS-app of KAM-systeem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1216);--ink:light-dark(#14171c,#e8edf1);--mute:light-dark(#5b6570,#9aa6b1);
+--line:light-dark(#e3e7eb,#25303a);--panel:light-dark(#f3f6f8,#151c22);
+--side:light-dark(#0e4d64,#0a2f3d);--sideink:#eaf4f7;
+--acc:#ff6a13;--accink:#1a0d04;
+--ok:light-dark(#1f7a55,#4cc08c);--warn:light-dark(#b87300,#f0b440);--bad:light-dark(#c4362a,#ff7a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+h2{font-size:22px;font-weight:800}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+aside{background:var(--side);color:var(--sideink);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{font:800 20px Archivo,sans-serif;padding:4px 10px 18px}
+.brand small{display:block;font:500 13px Inter,sans-serif;opacity:.75;margin-top:4px}
+aside a{color:var(--sideink);text-decoration:none;padding:11px 12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+aside a:hover{background:#ffffff14}
+aside a.on{background:#ffffff24;font-weight:600}
+aside a .n{background:var(--acc);color:var(--accink);border-radius:20px;padding:0 8px;font-size:13px;font-weight:600}
+aside .meld{background:var(--acc);color:var(--accink);font-weight:600;justify-content:center;margin-bottom:10px}
+aside .meld:hover{background:#ff7d33}
+aside .foot{margin-top:auto;font-size:13px;opacity:.8;padding:10px}
+main{padding:24px max(4vw,16px) 110px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.site{font-size:14px;color:var(--mute)}
+.site b{color:var(--ink);font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+.view{display:none}.view.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:20px 0 28px}
+.kpi{background:var(--bg);padding:16px}
+.kpi b{display:block;font:800 30px Archivo,sans-serif}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.hot{background:var(--acc);color:var(--accink)}.kpi.hot span{color:var(--accink)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.sec{margin-bottom:28px}
+.sec>h2{margin-bottom:12px}
+.row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--panel);white-space:nowrap}
+.tag.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:6px}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.bar{height:10px;background:var(--panel);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--side)}
+:root[data-theme=dark] .bar i{background:#5fb6d1}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i{background:#5fb6d1}}
+.bar i.low{background:var(--warn)}
+.req{padding:10px 0}
+.req div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.sub{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sub header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sub dl{display:grid;grid-template-columns:auto auto;gap:4px 12px;margin:0;font-size:14px}
+.sub dt{color:var(--mute)}.sub dd{margin:0;text-align:right;font-weight:600}
+.sub ul{margin:0;padding-left:18px;font-size:14px;color:var(--bad)}
+.btn{text-decoration:none;border:0;border-radius:10px;padding:11px 18px;min-height:44px;font-weight:600;background:var(--panel)}
+.btn.pri{background:var(--acc);color:var(--accink)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.chips label{border:1px solid var(--line);background:var(--bg);border-radius:22px;padding:9px 14px;min-height:44px;font-size:15px;display:inline-flex;align-items:center}
+.chips button.on,.chips input:checked+span{font-weight:600}
+.chips button.on{background:var(--side);color:var(--sideink);border-color:var(--side)}
+.chips label:has(input:checked){background:var(--side);color:var(--sideink);border-color:var(--side)}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.phone{max-width:430px;border:1px solid var(--line);border-radius:28px;padding:22px 18px;background:var(--bg);box-shadow:0 18px 40px -24px #0006}
+.f{margin-bottom:16px}
+.f>label,.f>.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+input[type=text],select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+textarea{min-height:96px;resize:vertical}
+.ta{position:relative}
+.mic{position:absolute;right:8px;bottom:8px;border:0;border-radius:50%;width:44px;height:44px;background:var(--panel);display:none;align-items:center;justify-content:center}
+.mic.show{display:flex}.mic.rec{background:var(--bad);color:#fff}
+.photo{display:flex;align-items:center;gap:12px}
+.photo label{border:1px dashed var(--mute);border-radius:10px;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.photo input{position:absolute;opacity:0;width:1px}
+.photo img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.ai{border-left:4px solid var(--acc);background:var(--panel);border-radius:0 10px 10px 0;padding:12px 14px;margin:6px 0 18px;font-size:15px}
+.ai h3{font-size:15px;margin-bottom:6px}
+.ai dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0}
+.ai dt{color:var(--mute)}.ai dd{margin:0}
+.done{text-align:center;padding:30px 10px}
+.done b{display:block;font:800 52px Archivo,sans-serif;color:var(--acc)}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.yn{display:flex;gap:6px}
+.yn label{border:1px solid var(--line);border-radius:8px;min-width:56px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600}
+.yn input{position:absolute;opacity:0;pointer-events:none}
+.yn label:has(input[value=ja]:checked){background:var(--ok);color:#fff;border-color:var(--ok)}
+.yn label:has(input[value=nee]:checked){background:var(--bad);color:#fff;border-color:var(--bad)}
+.stop{display:none;background:var(--bad);color:#fff;border-radius:12px;padding:14px 16px;margin:14px 0;font-weight:600}
+.stop.show{display:block}
+.filters{margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.report{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.report p{max-width:70ch;margin-bottom:12px}
+.src{font-size:13px;background:var(--panel);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.banner{background:var(--panel);border-radius:12px;padding:12px 16px;font-size:15px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.fb{position:fixed;right:18px;bottom:18px;z-index:5;box-shadow:0 8px 24px -10px #0008}
+.tabs{display:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+.stars{display:flex;gap:6px}
+.stars label{border:1px solid var(--line);border-radius:8px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600}
+.stars input{position:absolute;opacity:0;pointer-events:none}
+.stars label:has(input:checked){background:var(--side);color:var(--sideink);border-color:var(--side)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside{display:none}
+ .grid2{grid-template-columns:minmax(0,1fr)}
+ .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom,0)}
+ .tabs a{text-align:center;padding:10px 2px;font-size:13px;color:var(--mute);text-decoration:none;min-height:56px;display:flex;flex-direction:column;justify-content:center}
+ .tabs a.on{color:var(--ink);font-weight:600}
+ .tabs a.plus b{display:block;margin:0 auto;width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--accink);font-size:26px;line-height:38px}
+ .fb{bottom:76px}
+ .phone{border:0;box-shadow:none;padding:0;border-radius:0}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand">IMS Nexus<small>Prototype · hoofdaannemer</small></div>
+ <a href="#melden" class="meld">+ Melden</a>
+ <a href="#overzicht" data-v="overzicht">Overzicht</a>
+ <a href="#lmra" data-v="lmra">LMRA</a>
+ <a href="#acties" data-v="acties">Acties <span class="n" id="navOver"></span></a>
+ <a href="#onderaannemers" data-v="onderaannemers">Onderaannemers</a>
+ <a href="#rapport" data-v="rapport">Rapport opdrachtgever</a>
+ <a href="#feedback" data-v="feedback">Feedback geven</a>
+ <div class="foot">Alle gegevens in dit prototype zijn fictief.</div>
+</aside>
+
+<main>
+ <div class="top">
+  <div class="site">Project <b>Farma-site · bouwveld B</b> · opdrachtgever: farmaceutisch bedrijf · <span id="today"></span></div>
+  <span class="tag">Rol: safety officer hoofdaannemer</span>
+ </div>
+
+ <!-- OVERZICHT -->
+ <section class="view" id="v-overzicht">
+  <div class="banner"><span>Dit is een prototype met <b>fictieve gegevens</b>. Klik rond, probeer een melding of LMRA en vertel wat je ervan vindt.</span><a class="btn sm pri" href="#feedback">Feedback geven</a></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+   <div>
+    <div class="sec"><h2>Onderaannemers op de bouwplaats</h2><p class="note" style="margin-bottom:8px">Status op basis van VCA-geldigheid, toolbox-deelname en acties over tijd.</p><div id="subRows"></div></div>
+    <div class="sec"><h2>Laatste meldingen</h2><div id="meldRows"></div></div>
+   </div>
+   <div>
+    <div class="sec"><h2>Eisen opdrachtgever deze week</h2><div id="reqRows"></div></div>
+    <div class="sec"><h2>Vraagt aandacht</h2><div id="attRows"></div></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- MELDEN -->
+ <section class="view" id="v-melden">
+  <div class="phone">
+   <form id="meldForm">
+    <h1 style="font-size:30px;margin-bottom:6px">Melden</h1>
+    <p class="note" style="margin-bottom:18px">Doel: klaar binnen een minuut. Werkt in de echte app ook zonder bereik.</p>
+    <div class="f"><span class="lbl">Wat wil je melden?</span>
+     <div class="chips" id="mType">
+      <label><input type="radio" name="mtype" value="Onveilige situatie" id="mt1"><span>Onveilige situatie</span></label>
+      <label><input type="radio" name="mtype" value="Onveilige handeling" id="mt2"><span>Onveilige handeling</span></label>
+      <label><input type="radio" name="mtype" value="Bijna-ongeval" id="mt3"><span>Bijna-ongeval</span></label>
+      <label><input type="radio" name="mtype" value="Incident / letsel" id="mt4"><span>Incident / letsel</span></label>
+      <label><input type="radio" name="mtype" value="Milieu" id="mt5"><span>Milieu</span></label>
+      <label><input type="radio" name="mtype" value="Positieve observatie" id="mt6"><span>Positieve observatie</span></label>
+     </div>
+    </div>
+    <div class="f photo"><label for="mPhoto">Foto toevoegen</label><input type="file" accept="image/*" id="mPhoto"><img id="mPrev" alt="" hidden></div>
+    <div class="f"><label for="mText">Wat zie je?</label>
+     <div class="ta"><textarea id="mText" placeholder="Bijv. leuning ontbreekt op de tweede lift van de steiger"></textarea><button type="button" class="mic" id="mic" aria-label="Inspreken"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    </div>
+    <div class="f"><label for="mLoc">Waar?</label>
+     <select id="mLoc"><option>Bouwveld B – algemeen</option><option>Cleanroom-zone C2 (GMP)</option><option>Steiger noordgevel</option><option>Laadperron hal 3</option><option>Technische ruimte dak</option></select></div>
+    <div class="f"><label for="mSub">Welke partij is betrokken?</label><select id="mSub"></select></div>
+    <div class="f"><span class="lbl">Direct iets gedaan?</span>
+     <div class="chips"><label><input type="radio" name="mdirect" value="ja" id="md1"><span>Ja, opgelost of afgezet</span></label><label><input type="radio" name="mdirect" value="nee" id="md2"><span>Nee</span></label></div></div>
+    <div class="ai" id="aiBox" hidden></div>
+    <button class="btn pri" style="width:100%">Melding versturen</button>
+   </form>
+   <div class="done" id="meldDone" hidden>
+    <p>Melding verstuurd in</p><b id="secs"></b><p style="margin:10px 0 20px">De leidinggevende van <span id="doneSub"></span> en jij krijgen een bericht. <span id="doneClient"></span></p>
+    <button class="btn" id="again">Nog een melding</button> <a class="btn" href="#overzicht" style="text-decoration:none;display:inline-flex;align-items:center">Naar overzicht</a>
+   </div>
+  </div>
+ </section>
+
+ <!-- LMRA -->
+ <section class="view" id="v-lmra">
+  <div class="phone">
+   <form id="lmraForm">
+    <h1 style="font-size:30px;margin-bottom:6px">LMRA</h1>
+    <p class="note" style="margin-bottom:18px">Last-minute risicoanalyse vóór de start van het werk.</p>
+    <div class="f"><label for="lTask">Taak</label><input type="text" id="lTask" value="Kabeltracé trekken boven laadperron"></div>
+    <div class="f"><label for="lPtw">Werkvergunning opdrachtgever (nummer)</label><input type="text" id="lPtw" placeholder="Bijv. WV-2026-1187"></div>
+    <div class="f"><label for="lSub">Ploeg / partij</label><select id="lSub"></select></div>
+    <div id="lQs"></div>
+    <div class="stop" id="stop">STOP. Begin niet aan het werk. Overleg eerst met je leidinggevende. Er wordt automatisch een actie aangemaakt.</div>
+    <div class="f" style="margin-top:16px"><label for="lTeam">Wie doen er mee? (namen)</label><input type="text" id="lTeam" placeholder="Bijv. Jan, Pieter, Ali"></div>
+    <button class="btn pri" style="width:100%">LMRA afronden</button>
+   </form>
+   <div class="done" id="lmraDone" hidden><b id="lmraRes"></b><p id="lmraMsg" style="margin:10px 0 20px"></p><button class="btn" id="lmraAgain">Nieuwe LMRA</button></div>
+  </div>
+ </section>
+
+ <!-- ACTIES -->
+ <section class="view" id="v-acties">
+  <h1>Acties</h1>
+  <p class="note" style="margin-top:6px">Alle acties uit meldingen, inspecties, LMRA's en audits van de opdrachtgever op één plek.</p>
+  <div class="chips filters" id="aFilt"></div>
+  <table class="stack"><thead><tr><th>Nr</th><th>Actie</th><th>Bron</th><th>Partij</th><th>Termijn</th><th>Status</th><th></th></tr></thead><tbody id="aBody"></tbody></table>
+ </section>
+
+ <!-- ONDERAANNEMERS -->
+ <section class="view" id="v-onderaannemers">
+  <h1>Onderaannemers</h1>
+  <p class="note" style="margin:6px 0 20px">Wie is er op de bouwplaats, is alles geldig en waar zitten de risico's?</p>
+  <div class="subs" id="subCards"></div>
+ </section>
+
+ <!-- RAPPORT -->
+ <section class="view" id="v-rapport">
+  <div class="top" style="margin-bottom:14px"><h1>HSE-weekrapport</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="copyRep">Kopieer tekst</button><button class="btn sm pri" id="okRep">Markeer als gecontroleerd</button></div></div>
+  <div class="ai" style="margin-top:0">Concept gemaakt door AI uit de registraties van deze week. De bronnen staan tussen haakjes. Controleer het voordat je het naar de opdrachtgever stuurt.</div>
+  <div class="report" id="report">
+   <h2 id="repTitle" style="margin-bottom:14px"></h2>
+   <table class="stack" style="margin-bottom:22px"><thead><tr><th>Indicator</th><th>Deze week</th><th>Vorige week</th></tr></thead><tbody id="repKpi"></tbody></table>
+   <h3 style="margin-bottom:8px">Samenvatting</h3>
+   <p>Er zijn deze week geen verzuimongevallen geweest. Er was één EHBO-geval: een lichte snijwond bij het afmonteren van kabelgoten <span class="src">M-0409</span>. De twee bijna-ongevallen hadden allebei te maken met werken op hoogte: gereedschap viel van de steiger aan de noordgevel <span class="src">M-0414</span> en op de tweede lift ontbrak een leuning <span class="src">M-0412</span>.</p>
+   <p>Het aantal observaties steeg naar 19, waarvan 6 positief. Opvallend is de melding over een monteur zonder veiligheidsbril in sluis C2 <span class="src">M-0413</span>. Dat is de tweede keer in drie weken dat de GMP-kledingvoorschriften in de sluis niet worden gevolgd.</p>
+   <h3 style="margin:16px 0 8px">Aandachtspunten en maatregelen</h3>
+   <p>1. Werken op hoogte, steiger noordgevel: de leuning is nog niet hersteld en de actie is 2 dagen over tijd <span class="src">A-118</span>. Voorstel: de steiger blijft afgekeurd tot de herinspectie.</p>
+   <p>2. Installatietechniek Ster: het VCA-certificaat van het bedrijf verloopt binnenkort en de TRA voor leidingwerk in cleanroom C2 ontbreekt nog <span class="src">A-124</span>. Voorstel: geen nieuwe werkvergunningen voor C2 tot de TRA is goedgekeurd.</p>
+   <p>3. Toolbox-deelname bij Isolatie Vos was 67%. De toolbox over werken in de GMP-zone wordt herhaald <span class="src">A-126</span>.</p>
+  </div>
+ </section>
+
+ <!-- FEEDBACK -->
+ <section class="view" id="v-feedback">
+  <div class="phone" style="max-width:620px">
+   <form id="fbForm">
+    <h1 style="font-size:30px;margin-bottom:6px">Wat vind je ervan?</h1>
+    <p class="note" style="margin-bottom:18px">Eerlijke feedback helpt het meest, juist ook als iets niet werkt.</p>
+    <div class="f"><label for="fScreen">Over welk scherm?</label>
+     <select id="fScreen"><option>Algemeen</option><option>Overzicht</option><option>Melden</option><option>LMRA</option><option>Acties</option><option>Onderaannemers</option><option>Rapport opdrachtgever</option></select></div>
+    <div class="f"><span class="lbl">Hoe bruikbaar is dit in jouw werk? (1 = niet, 5 = heel erg)</span>
+     <div class="stars"><label><input type="radio" name="fscore" value="1" id="fs1">1</label><label><input type="radio" name="fscore" value="2" id="fs2">2</label><label><input type="radio" name="fscore" value="3" id="fs3">3</label><label><input type="radio" name="fscore" value="4" id="fs4">4</label><label><input type="radio" name="fscore" value="5" id="fs5">5</label></div></div>
+    <div class="f"><label for="fUse">Wat zou je morgen al gebruiken?</label><textarea id="fUse"></textarea></div>
+    <div class="f"><label for="fMiss">Wat mist er, waardoor je het níet zou gebruiken?</label><textarea id="fMiss"></textarea></div>
+    <div class="f"><label for="fDrop">Wat kan weg of is overbodig?</label><textarea id="fDrop"></textarea></div>
+    <div class="f"><label for="fNow">Hoe doen jullie dit nu? (systeem van de opdrachtgever, Excel, papier, app…)</label><textarea id="fNow"></textarea></div>
+    <div class="f"><label for="fName">Je naam (mag leeg blijven)</label><input type="text" id="fName"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="fSend">Feedback versturen</button><button type="button" class="btn" id="fCopy">Kopieer als tekst</button></div>
+    <p class="note" id="fState" style="margin-top:10px"></p>
+   </form>
+  </div>
+ </section>
+</main>
+</div>
+
+<nav class="tabs" id="tabs">
+ <a href="#overzicht" data-v="overzicht">Overzicht</a>
+ <a href="#lmra" data-v="lmra">LMRA</a>
+ <a href="#melden" data-v="melden" class="plus"><b>+</b>Melden</a>
+ <a href="#acties" data-v="acties">Acties</a>
+ <a href="#onderaannemers" data-v="onderaannemers">Partijen</a>
+</nav>
+<a class="btn pri fb" href="#feedback" id="fbBtn" style="text-decoration:none;display:inline-flex;align-items:center">Feedback</a>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+const addD=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d};
+const fmt=d=>d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'});
+const isoWeek=d=>{const t=new Date(d);t.setDate(t.getDate()+3-((t.getDay()+6)%7));const w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+((w1.getDay()+6)%7))/7)};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2400)};
+$('today').textContent=today.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+
+const subs=[
+ {n:'Steigerbouw Delta',vak:'Steigerbouw',p:9,vca:250,dip:[9,9],tb:100,lmra:38,docs:[]},
+ {n:'Elektro Noord',vak:'Elektrotechniek',p:14,vca:81,dip:[13,14],tb:93,lmra:61,docs:['1 VCA-diploma verloopt over 12 dagen']},
+ {n:'Installatietechniek Ster',vak:'W-installaties',p:11,vca:6,dip:[10,11],tb:82,lmra:40,docs:['VCA-certificaat bedrijf verloopt over 6 dagen','TRA leidingwerk cleanroom C2 ontbreekt']},
+ {n:'Isolatie Vos',vak:'Isolatie',p:6,vca:17,dip:[5,6],tb:67,lmra:12,docs:['Toolbox week '+(isoWeek(today)-1)+': 2 personen afwezig','1 medewerker zonder geldig VCA-diploma']},
+ {n:'Kraanverhuur Brink',vak:'Hijswerk',p:3,vca:400,dip:[3,3],tb:100,lmra:15,docs:[]}
+];
+const HA='Hoofdaannemer (eigen ploeg)';
+const LS='imsnexus-proto-v1';
+let st={meld:[],act:null};
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+
+const baseMeld=[
+ {id:'M-0417',t:'Onveilige situatie',x:'Isolatiemateriaal ligt in de vluchtroute van hal 3',s:'Isolatie Vos',d:-1},
+ {id:'M-0416',t:'Positieve observatie',x:'Steigerploeg zet het werkgebied goed af voor hijswerk',s:'Steigerbouw Delta',d:-1},
+ {id:'M-0415',t:'Milieu',x:'Kleine olielekkage onder aggregaat, opgeruimd met absorptiemiddel',s:'Installatietechniek Ster',d:-2},
+ {id:'M-0414',t:'Bijna-ongeval',x:'Gereedschap van steiger gevallen; terrein eronder was afgezet',s:'Steigerbouw Delta',d:-2},
+ {id:'M-0413',t:'Onveilige handeling',x:'Monteur zonder veiligheidsbril in sluis C2',s:'Elektro Noord',d:-3},
+ {id:'M-0412',t:'Onveilige situatie',x:'Leuning ontbreekt op 2e lift van de steiger noordgevel',s:'Steigerbouw Delta',d:-4}
+];
+const baseAct=[
+ {id:'A-118',x:'Leuning op 2e lift van de steiger noordgevel herstellen',b:'Melding M-0412',s:'Steigerbouw Delta',d:-2,st:'Open'},
+ {id:'A-122',x:'Lekbak plaatsen onder het aggregaat',b:'Melding M-0415',s:'Installatietechniek Ster',d:-1,st:'Open'},
+ {id:'A-125',x:'Isolatiemateriaal uit de vluchtroute van hal 3 halen',b:'Melding M-0417',s:'Isolatie Vos',d:0,st:'In uitvoering'},
+ {id:'A-124',x:'TRA leidingwerk cleanroom C2 opstellen en laten goedkeuren',b:'Audit opdrachtgever',s:'Installatietechniek Ster',d:2,st:'Open'},
+ {id:'A-121',x:'Kabelgoot boven de looproute bij het laadperron vastzetten',b:'Inspectie I-077',s:'Elektro Noord',d:3,st:'Open'},
+ {id:'A-126',x:'Toolbox "werken in de GMP-zone" herhalen voor 2 medewerkers',b:'Toolbox-registratie',s:'Isolatie Vos',d:5,st:'Open'},
+ {id:'A-127',x:'Hijsplan kraan voor volgende week laten goedkeuren',b:'Werkvoorbereiding',s:'Kraanverhuur Brink',d:6,st:'Open'},
+ {id:'A-119',x:'Brandblusser bij de heetwerkplek vervangen',b:'LMRA L-2231',s:'Elektro Noord',d:-4,st:'Gereed, wacht op controle'},
+ {id:'A-113',x:'Afzetting bij sleuf herstellen',b:'Melding M-0398',s:HA,d:-6,st:'Gesloten'}
+];
+if(!st.act)st.act=baseAct.map(a=>({...a}));
+const allMeld=()=>[...st.meld,...baseMeld];
+const openA=a=>a.st==='Open'||a.st==='In uitvoering';
+const over=a=>openA(a)&&a.d<0;
+const subActs=n=>st.act.filter(a=>a.s===n&&openA(a)).length;
+const subOver=n=>st.act.filter(a=>a.s===n&&over(a)).length;
+const subStat=s=>(s.vca<14||subOver(s.n)>0||s.dip[0]<s.dip[1]&&s.tb<80)?'bad':(s.vca<30||s.dip[0]<s.dip[1]||s.tb<90)?'warn':'ok';
+const statTxt={ok:'In orde',warn:'Let op',bad:'Actie nodig'};
+const tagCls=t=>/Incident|Bijna/.test(t)?'bad':/Positieve/.test(t)?'ok':'warn';
+const dagen=d=>d===0?'vandaag':d===-1?'gisteren':d<0?(-d)+' dagen geleden':'over '+d+' dagen';
+
+function renderOverzicht(){
+ const m=allMeld(),wk=m.filter(x=>x.d>=-6).length+17,oa=st.act.filter(openA).length,ov=st.act.filter(over).length;
+ const people=subs.reduce((a,s)=>a+s.p,0)+8;
+ $('kpis').innerHTML=[
+  ['214','dagen zonder verzuimongeval'],[people,'mensen op de bouwplaats'],[wk,'meldingen deze week'],
+  [oa,'open acties'],[ov,'acties over tijd',ov>0],[st.lmraToday??41,"LMRA's vandaag"]
+ ].map(([b,s,h])=>`<div class="kpi${h?' hot':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ $('navOver').textContent=ov||'';
+ $('subRows').innerHTML=subs.map(s=>{const k=subStat(s);return `<div class="row"><span class="dot ${k}"></span><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(s.n)}</b><span class="tag ${k}">${statTxt[k]}</span></div><div class="note">${s.p} personen · toolbox ${s.tb}% · ${subActs(s.n)} open acties${subOver(s.n)?' ('+subOver(s.n)+' over tijd)':''}</div></div></div>`}).join('');
+ $('meldRows').innerHTML=m.slice(0,5).map(x=>`<div class="row"><span class="tag ${tagCls(x.t)}">${esc(x.t)}</span><div><div>${esc(x.x)}</div><div class="note">${esc(x.id)} · ${esc(x.s)} · ${dagen(x.d)}</div></div></div>`).join('');
+ const vcaOk=subs.filter(s=>s.vca>=14).length;
+ $('reqRows').innerHTML=[
+  ['Dagelijkse LMRA per ploeg',96],['Toolbox-deelname minimaal 90%',91],['Incidenten en bijna-ongevallen binnen 1 uur gemeld',100],
+  ['Minimaal 1 observatie per 10 personen per week',100],['Werkvergunningnummer op elke LMRA',88],['VCA-certificaat van alle partijen langer dan 14 dagen geldig',Math.round(vcaOk/subs.length*100)]
+ ].map(([t,p])=>`<div class="req"><div><span>${esc(t)}</span><b>${p}%</b></div><div class="bar"><i class="${p<90?'low':''}" style="width:${p}%"></i></div></div>`).join('');
+ const att=[];
+ st.act.filter(over).forEach(a=>att.push(['bad',`${a.id} is ${-a.d} dag${a.d===-1?'':'en'} over tijd`,a.x+' · '+a.s]));
+ subs.filter(s=>s.vca<30).forEach(s=>att.push([s.vca<14?'bad':'warn',`VCA-certificaat ${s.n} verloopt ${fmt(addD(s.vca))}`,'Nog '+s.vca+' dagen']));
+ att.push(['warn','Weekrapport voor de opdrachtgever klaar om te controleren','LINK']);
+ $('attRows').innerHTML=att.map(([k,a,b])=>`<div class="row"><span class="dot ${k}"></span><div><div>${esc(a)}</div><div class="note">${b==='LINK'?'<a href="#rapport" style="color:inherit">Concept bekijken</a>':esc(b)}</div></div></div>`).join('');
+}
+
+const opts=subs.map(s=>s.n).concat(HA).map(n=>`<option>${esc(n)}</option>`).join('');
+$('mSub').innerHTML=opts;$('lSub').innerHTML=opts;
+
+/* MELDEN */
+let t0=null;
+const startT=()=>{if(!t0)t0=Date.now()};
+$('meldForm').addEventListener('input',()=>{startT();ai()});
+$('meldForm').addEventListener('change',()=>{startT();ai()});
+$('mPhoto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('mPrev').src=r.result;$('mPrev').hidden=false};r.readAsDataURL(f)});
+function ai(){
+ const type=document.querySelector('input[name=mtype]:checked')?.value,tx=$('mText').value.toLowerCase(),loc=$('mLoc').value;
+ if(!type&&tx.length<8){$('aiBox').hidden=true;return}
+ let risk='Algemeen',act='Situatie laten beoordelen door de leidinggevende';
+ const R=[[/steiger|hoogte|val|ladder|leuning|dak/,'Werken op hoogte','Plek afzetten en steiger laten herinspecteren vóór gebruik'],
+  [/olie|lek|chemi|lozing|afval|morsen/,'Milieu','Lekkage indammen, absorptiemiddel gebruiken, afvoer controleren'],
+  [/bril|handschoen|pbm|helm|schoen|gehoor/,'Persoonlijke beschermingsmiddelen','Medewerker direct aanspreken; PBM-regels herhalen in de toolbox'],
+  [/elektr|kabel|spanning|stroom|loto/,'Elektrisch / energie','Spanningsvrij maken en LOTO controleren'],
+  [/kraan|hijs|last/,'Hijswerk','Hijswerk stilleggen tot het hijsplan is gecontroleerd'],
+  [/vlucht|nooduitgang|route|brand|blus/,'Vluchtwegen en brand','Vluchtroute direct vrijmaken']];
+ for(const [re,r,a] of R)if(re.test(tx)){risk=r;act=a;break}
+ const gmp=/C2|GMP/.test(loc)||/gmp|cleanroom|sluis/.test(tx);
+ if(gmp)risk+=' · GMP-zone';
+ const sev=type==='Incident / letsel'?'Hoog':type==='Bijna-ongeval'?'Middel tot hoog':type==='Positieve observatie'?'n.v.t.':'Middel';
+ const client=type==='Incident / letsel'||type==='Bijna-ongeval'||type==='Milieu'||gmp;
+ const cl=type==='Milieu'?'ISO 14001 §8.2 en §10.2':'ISO 45001 §10.2'+(type==='Positieve observatie'?' (verbeteren)':'');
+ $('aiBox').hidden=false;
+ $('aiBox').innerHTML=`<h3>Voorstel van de AI (simulatie in dit prototype)</h3><dl>
+  <dt>Soort risico</dt><dd>${esc(risk)}</dd><dt>Ernst</dt><dd>${esc(sev)}</dd>
+  <dt>Opdrachtgever</dt><dd>${client?'<b>Binnen 1 uur melden</b> (eis van de opdrachtgever)':'Niet direct melden; komt in het weekrapport'}</dd>
+  <dt>Telt voor</dt><dd>${esc(cl)}, VCA: melden en onderzoeken</dd>
+  ${type!=='Positieve observatie'?`<dt>Actie</dt><dd>${esc(act)}</dd>`:''}</dl>`;
+ return client;
+}
+$('meldForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const type=document.querySelector('input[name=mtype]:checked')?.value;
+ if(!type){toast('Kies eerst wat je wilt melden');return}
+ if($('mText').value.trim().length<3){toast('Schrijf kort op wat je ziet');return}
+ const client=ai();
+ const secs=Math.max(1,Math.round((Date.now()-(t0||Date.now()))/1000));
+ const n=417+st.meld.length+1;
+ st.meld.unshift({id:'M-0'+n,t:type,x:$('mText').value.trim(),s:$('mSub').value,d:0});
+ if(type!=='Positieve observatie'&&document.querySelector('input[name=mdirect]:checked')?.value!=='ja'){
+  st.act.unshift({id:'A-'+(128+st.act.length-baseAct.length),x:'Opvolgen: '+$('mText').value.trim().slice(0,70),b:'Melding M-0'+n,s:$('mSub').value,d:2,st:'Open'})}
+ save();
+ $('secs').textContent=secs+' sec';$('doneSub').textContent=$('mSub').value;
+ $('doneClient').textContent=client?'De opdrachtgever wordt automatisch op de hoogte gebracht.':'';
+ $('meldForm').hidden=true;$('meldDone').hidden=false;render();
+});
+$('again').addEventListener('click',()=>{$('meldForm').reset();$('mPrev').hidden=true;$('aiBox').hidden=true;t0=null;$('meldForm').hidden=false;$('meldDone').hidden=true});
+
+/* LMRA */
+const qs=['Weet ik precies wat ik moet doen en wat de risico\'s zijn?','Is de werkvergunning van de opdrachtgever aanwezig en getekend?','Ken ik de GMP-regels voor deze zone (kleding, sluis, materialen)?','Is valgevaar afgedekt (leuning, harnas, afzetting)?','Zijn energiebronnen afgesloten en gelockt (LOTO)?','Heb ik de juiste PBM bij me en aan?','Hinderen andere werkzaamheden in de buurt mijn werk, of andersom?','Weet ik wat ik moet doen bij een noodsituatie (verzamelplaats, alarmnummer)?'];
+$('lQs').innerHTML=qs.map((q,i)=>`<div class="q"><span>${esc(q)}</span><div class="yn"><label><input type="radio" name="lq${i}" value="ja" id="lq${i}j">Ja</label><label><input type="radio" name="lq${i}" value="nee" id="lq${i}n">Nee</label></div></div>`).join('');
+const anyNee=()=>qs.some((q,i)=>document.querySelector(`input[name=lq${i}]:checked`)?.value==='nee');
+$('lmraForm').addEventListener('change',()=>$('stop').classList.toggle('show',anyNee()));
+$('lmraForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const answered=qs.filter((q,i)=>document.querySelector(`input[name=lq${i}]:checked`)).length;
+ if(answered<qs.length){toast('Beantwoord alle '+qs.length+' vragen');return}
+ const nee=anyNee();
+ st.lmraToday=(st.lmraToday??41)+1;
+ if(nee)st.act.unshift({id:'A-'+(128+st.act.length-baseAct.length),x:'LMRA gestopt: '+$('lTask').value,b:'LMRA',s:$('lSub').value,d:0,st:'Open'});
+ save();
+ $('lmraRes').textContent=nee?'Werk gestopt':'Veilig starten';
+ $('lmraRes').style.color=nee?'var(--bad)':'var(--ok)';
+ $('lmraMsg').textContent=nee?'Je leidinggevende krijgt direct een bericht. Er is een actie aangemaakt.':($('lPtw').value?'LMRA opgeslagen bij werkvergunning '+$('lPtw').value+'.':'LMRA opgeslagen. Let op: er is geen werkvergunningnummer ingevuld.');
+ $('lmraForm').hidden=true;$('lmraDone').hidden=false;render();
+});
+$('lmraAgain').addEventListener('click',()=>{$('lmraForm').reset();$('stop').classList.remove('show');$('lmraForm').hidden=false;$('lmraDone').hidden=true});
+
+/* ACTIES */
+let filt='Alle';
+const fl=['Alle','Over tijd','Open','Gereed / gesloten'];
+function renderActies(){
+ $('aFilt').innerHTML=fl.map(f=>`<button type="button" data-f="${esc(f)}" class="${f===filt?'on':''}">${esc(f)}${f==='Over tijd'?' ('+st.act.filter(over).length+')':''}</button>`).join('');
+ const L=st.act.filter(a=>filt==='Alle'||filt==='Over tijd'&&over(a)||filt==='Open'&&openA(a)||filt==='Gereed / gesloten'&&!openA(a));
+ $('aBody').innerHTML=L.map(a=>{const k=over(a)?'bad':openA(a)?'warn':'ok';return `<tr><td>${esc(a.id)}</td><td>${esc(a.x)}</td><td class="note">${esc(a.b)}</td><td>${esc(a.s)}</td><td>${fmt(addD(a.d))}${over(a)?' <span class="tag bad">over tijd</span>':''}</td><td><span class="tag ${k}">${esc(a.st)}</span></td><td>${openA(a)?`<button class="btn sm" data-a="${esc(a.id)}">Afronden</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="note">Geen acties in deze selectie.</td></tr>';
+}
+$('aFilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;renderActies()}});
+$('aBody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=st.act.find(x=>x.id===b.dataset.a);a.st='Gereed, wacht op controle';save();render();toast(a.id+' gereed gemeld. De safety officer controleert het.')});
+
+/* ONDERAANNEMERS */
+function renderSubs(){
+ $('subCards').innerHTML=subs.map(s=>{const k=subStat(s);return `<article class="sub"><header><div><h3>${esc(s.n)}</h3><div class="note">${esc(s.vak)}</div></div><span class="tag ${k}">${statTxt[k]}</span></header>
+ <dl><dt>Op de bouwplaats</dt><dd>${s.p} personen</dd><dt>VCA-certificaat bedrijf</dt><dd style="color:${s.vca<14?'var(--bad)':s.vca<30?'var(--warn)':'inherit'}">t/m ${fmt(addD(s.vca))}</dd>
+ <dt>Geldige VCA-diploma's</dt><dd>${s.dip[0]} van ${s.dip[1]}</dd><dt>Toolbox-deelname</dt><dd>${s.tb}%</dd><dt>LMRA's deze week</dt><dd>${s.lmra}</dd><dt>Open acties</dt><dd>${subActs(s.n)}${subOver(s.n)?' ('+subOver(s.n)+' over tijd)':''}</dd></dl>
+ ${s.docs.length?'<ul>'+s.docs.map(d=>`<li>${esc(d)}</li>`).join('')+'</ul>':'<p class="note">Alle documenten in orde.</p>'}</article>`}).join('');
+}
+
+/* RAPPORT */
+const wkn=isoWeek(today);
+$('repTitle').textContent='Week '+wkn+' · Farma-site, bouwveld B';
+$('repKpi').innerHTML=[['Gewerkte uren','1.862','1.790'],['Verzuimongevallen (LTI)','0','0'],['Medische behandeling (MTC)','0','0'],['EHBO-gevallen','1','0'],['Bijna-ongevallen','2','1'],['Observaties (waarvan positief)','19 (6)','14 (5)'],['Toolbox-deelname','91%','94%'],["LMRA's",'166','158'],['Inspecties','4','4'],['Open acties (over tijd)','7 (2)','6 (1)']].map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+$('copyRep').addEventListener('click',()=>{navigator.clipboard?.writeText($('report').innerText).then(()=>toast('Rapport gekopieerd'),()=>toast('Kopiëren lukt hier niet; selecteer de tekst'))});
+$('okRep').addEventListener('click',()=>toast('Gemarkeerd als gecontroleerd door de safety officer'));
+
+/* FEEDBACK */
+const fbText=()=>{const g=i=>$(i).value.trim();return `Feedback IMS Nexus prototype\nScherm: ${g('fScreen')}\nScore: ${document.querySelector('input[name=fscore]:checked')?.value||'-'}/5\nMorgen gebruiken: ${g('fUse')}\nMist: ${g('fMiss')}\nKan weg: ${g('fDrop')}\nNu: ${g('fNow')}\nNaam: ${g('fName')}`};
+$('fCopy').addEventListener('click',()=>{navigator.clipboard?.writeText(fbText()).then(()=>toast('Gekopieerd. Plak het in een mail of app-bericht.'),()=>toast('Kopiëren lukt hier niet'))});
+let db=null;
+$('fbForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const sc=document.querySelector('input[name=fscore]:checked')?.value;
+ if(!sc&&!$('fUse').value.trim()&&!$('fMiss').value.trim()){toast('Vul minstens een score of één vraag in');return}
+ const d={screen:$('fScreen').value,score:sc?+sc:null,use:$('fUse').value.trim(),missing:$('fMiss').value.trim(),remove:$('fDrop').value.trim(),now:$('fNow').value.trim(),name:$('fName').value.trim(),at:new Date().toLocaleString('nl-NL')};
+ if(!db){$('fState').textContent='Opslaan is hier niet beschikbaar. Gebruik "Kopieer als tekst" en stuur het op.';return}
+ try{await db.doc('feedback/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set(d);$('fbForm').reset();$('fState').textContent='Bedankt! Je feedback is opgeslagen.';toast('Feedback opgeslagen')}
+ catch(err){$('fState').textContent='Opslaan lukte niet. Gebruik "Kopieer als tekst" en stuur het op.'}
+});
+window.claude?.use?.('db').then(x=>{db=x}).catch(()=>{});
+window.claude?.use?.('dictation').then(d=>{
+ if(!d)return;const m=$('mic');m.classList.add('show');let on=false,base='';
+ d.onFinal(({text})=>{base=(base?base+' ':'')+text;$('mText').value=base;ai()});
+ d.onPartial(({text})=>{$('mText').value=(base?base+' ':'')+text});
+ d.onState(({state})=>{on=state==='listening';m.classList.toggle('rec',on)});
+ m.addEventListener('click',()=>{startT();if(on){d.stop().catch(()=>{});return}base=$('mText').value.trim();d.start().catch(()=>m.classList.remove('show'))});
+}).catch(()=>{});
+
+/* ROUTER */
+const views=['overzicht','melden','lmra','acties','onderaannemers','rapport','feedback'];
+const names={overzicht:'Overzicht',melden:'Melden',lmra:'LMRA',acties:'Acties',onderaannemers:'Onderaannemers',rapport:'Rapport opdrachtgever'};
+function render(){renderOverzicht();renderActies();renderSubs()}
+function route(){
+ const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'overzicht';
+ views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+ document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ $('fbBtn').hidden=v==='feedback'||(matchMedia('(max-width:900px)').matches&&(v==='melden'||v==='lmra'));
+ if(v!=='feedback')route.last=v;else if(route.last&&names[route.last])$('fScreen').value=names[route.last];
+ if(v==='melden'&&$('meldForm').hidden===false)t0=null;
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+render();route();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
