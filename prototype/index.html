@@ -108,6 +108,7 @@ textarea{min-height:96px;resize:vertical}
 .yn input{position:absolute;opacity:0;pointer-events:none}
 .yn label:has(input[value=ja]:checked){background:var(--ok);color:#fff;border-color:var(--ok)}
 .yn label:has(input[value=nee]:checked){background:var(--bad);color:#fff;border-color:var(--bad)}
+.yn label:has(input[value=nvt]:checked){background:var(--mute);color:var(--bg);border-color:var(--mute)}
 .stop{display:none;background:var(--bad);color:#fff;border-radius:12px;padding:14px 16px;margin:14px 0;font-weight:600}
 .stop.show{display:block}
 .filters{margin:14px 0}
@@ -431,8 +432,17 @@ $('meldForm').addEventListener('submit',e=>{
 $('again').addEventListener('click',()=>{$('meldForm').reset();$('mPrev').innerHTML='';$('mOther').hidden=true;$('aiBox').hidden=true;t0=null;$('meldForm').hidden=false;$('meldDone').hidden=true});
 
 /* LMRA */
-const qs=['Weet ik precies wat ik moet doen en wat de risico\'s zijn?','Is de werkvergunning van de opdrachtgever aanwezig en getekend?','Ken ik de GMP-regels voor deze zone (kleding, sluis, materialen)?','Is valgevaar afgedekt (leuning, harnas, afzetting)?','Zijn energiebronnen afgesloten en gelockt (LOTO)?','Heb ik de juiste PBM bij me en aan?','Is de omgeving veilig: hinderen andere werkzaamheden mijn werk níet, en mijn werk die van anderen ook niet?','Weet ik wat ik moet doen bij een noodsituatie (verzamelplaats, alarmnummer)?'];
-$('lQs').innerHTML=qs.map((q,i)=>`<div class="q"><span>${esc(q)}</span><div class="yn"><label><input type="radio" name="lq${i}" value="ja" id="lq${i}j">Ja</label><label><input type="radio" name="lq${i}" value="nee" id="lq${i}n">Nee</label></div></div>`).join('');
+const qs=[
+ {q:'Ken ik de risico\'s van deze taak?',h:'Ja = ik weet wat er mis kan gaan en wat ik daartegen doe.'},
+ {q:'Heb ik een getekende werkvergunning van de opdrachtgever?',h:'Ja = de vergunning is getekend en ligt bij het werk.'},
+ {q:'Ken ik de GMP-regels voor deze zone?',h:'Kleding, sluis en materialen. Werk je niet in een GMP-zone: n.v.t.',na:1},
+ {q:'Is valgevaar afgedekt?',h:'Leuning, harnas of afzetting aanwezig. Geen werk op hoogte: n.v.t.',na:1},
+ {q:'Zijn alle energiebronnen vergrendeld (LOTO)?',h:'Geen elektriciteit, druk of andere energie in het spel: n.v.t.',na:1},
+ {q:'Draag ik de juiste PBM?',h:''},
+ {q:'Heb ik mijn werk afgestemd met andere ploegen in de buurt?',h:'Ja = we weten van elkaar wat we doen en hinderen elkaar niet. Nee = niet afgestemd, of er is gevaar door werk van anderen.'},
+ {q:'Weet ik wat ik moet doen bij nood?',h:'Verzamelplaats, alarmnummer, nooduitgang.'}
+];
+$('lQs').innerHTML=qs.map((x,i)=>`<div class="q"><div><div>${esc(x.q)}</div>${x.h?`<div class="note">${esc(x.h)}</div>`:''}</div><div class="yn"><label><input type="radio" name="lq${i}" value="ja" id="lq${i}j">Ja</label><label><input type="radio" name="lq${i}" value="nee" id="lq${i}n">Nee</label>${x.na?`<label><input type="radio" name="lq${i}" value="nvt" id="lq${i}x">n.v.t.</label>`:''}</div></div>`).join('');
 const anyNee=()=>qs.some((q,i)=>document.querySelector(`input[name=lq${i}]:checked`)?.value==='nee');
 $('lmraForm').addEventListener('change',()=>$('stop').classList.toggle('show',anyNee()));
 $('lmraForm').addEventListener('submit',e=>{
