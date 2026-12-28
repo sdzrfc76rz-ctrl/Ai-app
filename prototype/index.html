@@ -440,7 +440,7 @@ const qs=[
  {q:'Zijn alle energiebronnen vergrendeld en getest (LOTOTO)?',h:'Lockout, tagout, tryout: vergrendeld, gelabeld en getest of het echt energievrij is. Geen elektriciteit, druk of andere energie in het spel: n.v.t.',na:1},
  {q:'Heb ik de juiste PBM bij me en aan?',h:'Wat voor deze taak nodig is, zoals helm, bril, handschoenen of harnas.'},
  {q:'Zijn mijn PBM\'s gekeurd en onbeschadigd?',h:'Geen scheuren of slijtage; harnas en valbeveiliging binnen de keuringsdatum.'},
- {q:'Heb ik mijn werk afgestemd met andere ploegen in de buurt?',h:'Ja = we weten van elkaar wat we doen en hinderen elkaar niet. Nee = niet afgestemd, of er is gevaar door werk van anderen.'},
+ {q:'Heb ik mijn werk afgestemd met andere ploegen in de buurt?',h:'Ja = we weten van elkaar wat we doen en hinderen elkaar niet. Nee = niet afgestemd, of er is gevaar door werk van anderen. Geen andere ploegen in de buurt: n.v.t.',na:1},
  {q:'Weet ik wat ik moet doen bij nood?',h:'Verzamelplaats, alarmnummer, nooduitgang.'}
 ];
 $('lQs').innerHTML=qs.map((x,i)=>`<div class="q"><div><div>${esc(x.q)}</div>${x.h?`<div class="note">${esc(x.h)}</div>`:''}</div><div class="yn"><label><input type="radio" name="lq${i}" value="ja" id="lq${i}j">Ja</label><label><input type="radio" name="lq${i}" value="nee" id="lq${i}n">Nee</label>${x.na?`<label><input type="radio" name="lq${i}" value="nvt" id="lq${i}x">n.v.t.</label>`:''}</div></div>`).join('');
