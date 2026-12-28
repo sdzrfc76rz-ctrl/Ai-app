@@ -54,6 +54,11 @@ main{padding:24px max(4vw,16px) 110px;max-width:1240px;width:100%}
 .sec>h2{margin-bottom:12px}
 .row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
+.mrow{padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.mhead .tag{overflow:hidden;text-overflow:ellipsis}
+.mhead .note{white-space:nowrap}
 .tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--panel);white-space:nowrap}
 .tag.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .tag.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
@@ -364,7 +369,7 @@ function renderOverzicht(){
  ].map(([b,s,h])=>`<div class="kpi${h?' hot':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
  $('navOver').textContent=ov||'';
  $('subRows').innerHTML=subs.map(s=>{const k=subStat(s);return `<div class="row"><span class="dot ${k}"></span><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(s.n)}</b><span class="tag ${k}">${statTxt[k]}</span></div><div class="note">${s.p} personen · toolbox ${s.tb}% · ${subActs(s.n)} open acties${subOver(s.n)?' ('+subOver(s.n)+' over tijd)':''}</div></div></div>`}).join('');
- $('meldRows').innerHTML=m.slice(0,5).map(x=>`<div class="row"><span class="tag ${tagCls(x.t)}">${esc(x.t)}</span><div><div>${esc(x.x)}</div><div class="note">${esc(x.id)} · ${esc(x.s)} · ${dagen(x.d)}</div></div></div>`).join('');
+ $('meldRows').innerHTML=m.slice(0,5).map(x=>`<div class="mrow"><div class="mhead"><span class="tag ${tagCls(x.t)}">${esc(x.t)}</span><span class="note">${dagen(x.d)}</span></div><div>${esc(x.x)}</div><div class="note">${esc(x.id)} · ${esc(x.s)}</div></div>`).join('');
  const vcaOk=subs.filter(s=>s.vca>=14).length;
  $('reqRows').innerHTML=[
   ['Dagelijkse LMRA per ploeg',96],['Toolbox-deelname minimaal 90%',91],['Incidenten en bijna-ongevallen binnen 1 uur gemeld',100],
