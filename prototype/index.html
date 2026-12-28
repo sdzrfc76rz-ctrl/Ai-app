@@ -41,6 +41,10 @@ aside .foot{margin-top:auto;font-size:13px;opacity:.8;padding:10px}
 main{padding:24px max(4vw,16px) 110px;max-width:1240px;width:100%}
 .top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:22px}
 .site{font-size:14px;color:var(--mute)}
+.rolesel{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rolesel select{width:auto;max-width:100%;font-size:15px;min-height:40px;padding:6px 10px}
+.holder{font-size:14px;margin-top:4px}
+.holder b{font-weight:600}
 .site b{color:var(--ink);font-weight:600}
 .note{font-size:13px;color:var(--mute)}
 .view{display:none}.view.on{display:block}
@@ -196,7 +200,7 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
  <div class="fbstrip" id="fbStrip"><span>Wat vind je van dit scherm?</span><a class="btn sm pri" href="#feedback" style="white-space:nowrap">Feedback</a></div>
  <div class="top">
   <div class="site">Project <b>Farma-site · bouwveld B</b> · opdrachtgever: farmaceutisch bedrijf · <span id="today"></span></div>
-  <span class="tag">Rol: safety officer hoofdaannemer</span>
+  <label class="rolesel"><span class="note">Bekijk als</span><select id="role"><option value="so">Safety officer hoofdaannemer (alle rechten)</option><option value="lg">Leidinggevende Elektro Noord</option><option value="mw">Medewerker (veld)</option></select></label>
  </div>
 
  <!-- OVERZICHT -->
@@ -286,6 +290,7 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
   <p class="note" style="margin-top:6px">Een actie is een taak om iets op te lossen, met een <b>deadline</b>. Acties komen uit meldingen, inspecties, LMRA's en audits van de opdrachtgever. De meldingen zelf vind je onder <a href="#meldingen" style="color:inherit">Meldingen</a>.</p>
   <div class="seg" id="aView" role="group" aria-label="Weergave"><button type="button" data-w="partij">Per partij</button><button type="button" data-w="datum">Op datum</button></div>
   <div class="chips filters small" id="aFilt"></div>
+  <p class="note" id="aRights" style="margin-bottom:10px"></p>
   <p class="note" id="aHint" hidden>Korte lijst, gesorteerd op deadline. Tik op "Per partij" om acties af te ronden.</p>
   <div id="aList"></div>
  </section>
@@ -367,6 +372,7 @@ const subs=[
  {n:'Kraanverhuur Brink',vak:'Hijswerk',p:3,vca:400,dip:[3,3],tb:100,lmra:15,docs:[]}
 ];
 const HA='Hoofdaannemer (eigen ploeg)';
+const ROLE_SUB='Elektro Noord';
 const LS='imsnexus-proto-v1';
 let st={meld:[],act:null};
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)st=s}catch(e){}
@@ -386,15 +392,15 @@ const baseMeld=[
  {id:'M-0407',t:'Onveilige situatie',x:'Nooduitgang hal 3 geblokkeerd door pallets',s:null,d:-9}
 ];
 const baseAct=[
- {id:'A-118',x:'Leuning op 2e lift van de steiger noordgevel herstellen',b:'Melding M-0412',s:'Steigerbouw Delta',d:-2,st:'Open'},
- {id:'A-122',x:'Lekbak plaatsen onder het aggregaat',b:'Melding M-0415',s:'Installatietechniek Ster',d:-1,st:'Open'},
- {id:'A-125',x:'Isolatiemateriaal uit de vluchtroute van hal 3 halen',b:'Melding M-0417',s:'Isolatie Vos',d:0,st:'In uitvoering'},
- {id:'A-124',x:'TRA leidingwerk cleanroom C2 opstellen en laten goedkeuren',b:'Audit opdrachtgever',s:'Installatietechniek Ster',d:2,st:'Open'},
- {id:'A-121',x:'Kabelgoot boven de looproute bij het laadperron vastzetten',b:'Inspectie I-077',s:'Elektro Noord',d:3,st:'Open'},
- {id:'A-126',x:'Toolbox "werken in de GMP-zone" herhalen voor 2 medewerkers',b:'Toolbox-registratie',s:'Isolatie Vos',d:5,st:'Open'},
- {id:'A-127',x:'Hijsplan kraan voor volgende week laten goedkeuren',b:'Werkvoorbereiding',s:'Kraanverhuur Brink',d:6,st:'Open'},
- {id:'A-119',x:'Brandblusser bij de heetwerkplek vervangen',b:'LMRA L-2231',s:'Elektro Noord',d:-4,st:'Gereed, wacht op controle'},
- {id:'A-113',x:'Afzetting bij sleuf herstellen',b:'Melding M-0398',s:HA,d:-6,st:'Gesloten'}
+ {id:'A-118',h:'Kees de Wit',x:'Leuning op 2e lift van de steiger noordgevel herstellen',b:'Melding M-0412',s:'Steigerbouw Delta',d:-2,st:'Open'},
+ {id:'A-122',h:'Sandra Bakker',x:'Lekbak plaatsen onder het aggregaat',b:'Melding M-0415',s:'Installatietechniek Ster',d:-1,st:'Open'},
+ {id:'A-125',h:'Tom Vos',x:'Isolatiemateriaal uit de vluchtroute van hal 3 halen',b:'Melding M-0417',s:'Isolatie Vos',d:0,st:'In uitvoering'},
+ {id:'A-124',h:'Sandra Bakker',x:'TRA leidingwerk cleanroom C2 opstellen en laten goedkeuren',b:'Audit opdrachtgever',s:'Installatietechniek Ster',d:2,st:'Open'},
+ {id:'A-121',h:'Mehmet Yilmaz',x:'Kabelgoot boven de looproute bij het laadperron vastzetten',b:'Inspectie I-077',s:'Elektro Noord',d:3,st:'Open'},
+ {id:'A-126',h:'Tom Vos',x:'Toolbox "werken in de GMP-zone" herhalen voor 2 medewerkers',b:'Toolbox-registratie',s:'Isolatie Vos',d:5,st:'Open'},
+ {id:'A-127',h:'Peter Brink',x:'Hijsplan kraan voor volgende week laten goedkeuren',b:'Werkvoorbereiding',s:'Kraanverhuur Brink',d:6,st:'Open'},
+ {id:'A-119',h:'Mehmet Yilmaz',x:'Brandblusser bij de heetwerkplek vervangen',b:'LMRA L-2231',s:'Elektro Noord',d:-4,st:'Gereed, wacht op controle'},
+ {id:'A-113',h:'Lisa Jansen',x:'Afzetting bij sleuf herstellen',b:'Melding M-0398',s:HA,d:-6,st:'Gesloten'}
 ];
 if(!st.act)st.act=baseAct.map(a=>({...a}));
 const allMeld=()=>[...st.meld,...baseMeld];
@@ -539,19 +545,23 @@ $('lmraAgain').addEventListener('click',()=>{$('lmraForm').reset();$('lmraForm')
 let filt='Alle';
 const fl=['Alle','Over tijd','Open','Gereed / gesloten'];
 let aView='partij';
+const role=()=>$('role').value;
+const canHolder=a=>role()==='so'||(role()==='lg'&&a.s===ROLE_SUB);
+const holderOf=a=>a.h||baseAct.find(b=>b.id===a.id)?.h||'Nog toewijzen';
 function item(a,showSub){
  const k=over(a)?'bad':openA(a)?'warn':'ok';
  const due=over(a)?(-a.d)+(a.d===-1?' dag':' dagen')+' te laat':openA(a)?(a.d===0?'vandaag':'vóór '+fmt(addD(a.d))):a.st.startsWith('Gereed')?'gereed':'gesloten';
  const meta=[a.id,showSub?a.s:null,a.b,a.st==='In uitvoering'?'in uitvoering':null].filter(Boolean).map(esc).join(' · ');
- return `<div class="it"><div><div class="meta">${meta}</div><div>${esc(a.x)}</div></div><div class="side"><span class="tag ${k}">${esc(due)}</span>${openA(a)?`<button class="btn sm" data-a="${esc(a.id)}">Afronden</button>`:''}</div></div>`;
+ return `<div class="it"><div><div class="meta">${meta}</div><div>${esc(a.x)}</div>${canHolder(a)?`<div class="holder">Actiehouder: <b>${esc(holderOf(a))}</b></div>`:''}</div><div class="side"><span class="tag ${k}">${esc(due)}</span>${openA(a)?`<button class="btn sm" data-a="${esc(a.id)}">Afronden</button>`:''}</div></div>`;
 }
 function line(a){
  const k=over(a)?'bad':openA(a)?'warn':'ok';
- return `<div class="ln"><b>${openA(a)&&!over(a)?'vóór ':''}${fmt(addD(a.d))}</b><div><div>${esc(a.x)}</div><div class="meta">${esc(a.s)}</div></div><span class="dot ${k}" title="${esc(a.st)}"></span></div>`;
+ return `<div class="ln"><b>${openA(a)&&!over(a)?'vóór ':''}${fmt(addD(a.d))}</b><div><div>${esc(a.x)}</div><div class="meta">${esc(a.s)}${canHolder(a)?' · '+esc(holderOf(a)):''}</div></div><span class="dot ${k}" title="${esc(a.st)}"></span></div>`;
 }
 function renderActies(){
  document.querySelectorAll('#aView button').forEach(b=>b.classList.toggle('on',b.dataset.w===aView));
  $('aHint').hidden=aView!=='datum';
+ $('aRights').textContent={so:'Je ziet de actiehouder bij alle acties, omdat je alle rechten hebt.',lg:'Je ziet de actiehouder alleen bij acties van '+ROLE_SUB+'. Bij andere partijen heb je daar geen rechten voor.',mw:'Actiehouders zijn alleen zichtbaar voor wie daar rechten voor heeft.'}[role()];
  $('aFilt').innerHTML=fl.map(f=>`<button type="button" data-f="${esc(f)}" class="${f===filt?'on':''}">${esc(f)}${f==='Over tijd'?' ('+st.act.filter(over).length+')':''}</button>`).join('');
  const L=st.act.filter(a=>filt==='Alle'||filt==='Over tijd'&&over(a)||filt==='Open'&&openA(a)||filt==='Gereed / gesloten'&&!openA(a)).slice().sort((a,b)=>(openA(b)-openA(a))||a.d-b.d);
  if(!L.length){$('aList').innerHTML='<p class="note">Geen acties in deze selectie.</p>';return}
@@ -631,6 +641,8 @@ function renderMeldingen(){
 $('mView').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){mView=b.dataset.w;renderMeldingen()}});
 $('mFilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){mFilt=b.dataset.f;renderMeldingen()}});
 function render(){renderOverzicht();renderActies();renderSubs();renderMeldingen()}
+try{const r0=localStorage.getItem(LS+'-role');if(r0)$('role').value=r0}catch(e){}
+$('role').addEventListener('change',()=>{try{localStorage.setItem(LS+'-role',role())}catch(e){}render();toast('Je bekijkt de app nu als: '+$('role').selectedOptions[0].text)});
 function route(){
  const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'overzicht';
  views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
