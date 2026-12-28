@@ -124,6 +124,24 @@ textarea{min-height:96px;resize:vertical}
 .stop{display:none;background:var(--bad);color:#fff;border-radius:12px;padding:14px 16px;margin:14px 0;font-weight:600}
 .stop.show{display:block}
 .filters{margin:14px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-top:18px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 16px;min-height:42px;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--side);color:var(--sideink)}
+.filters.small button{min-height:38px;padding:6px 13px;font-size:14px}
+.grp{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.grp>summary,.grp>.gh{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:var(--panel);font-weight:600;min-height:48px}
+.grp>summary{cursor:pointer}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 4px 0 0;flex:none}
+.grp[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.gh .note,summary .note{font-weight:400;margin-left:auto}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 14px;border-top:1px solid var(--line);align-items:start}
+.ln{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:start;font-size:15px}
+.ln b{font-weight:600;white-space:nowrap}
+.ln .meta{font-size:13px;color:var(--mute)}
+.ln .dot{margin-top:5px}
+.it .meta{font-size:14px;color:var(--mute);margin-bottom:2px}
+.it .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
 td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -252,8 +270,10 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
  <section class="view" id="v-acties">
   <h1>Acties</h1>
   <p class="note" style="margin-top:6px">Alle acties uit meldingen, inspecties, LMRA's en audits van de opdrachtgever op één plek.</p>
-  <div class="chips filters" id="aFilt"></div>
-  <table class="stack"><thead><tr><th>Nr</th><th>Actie</th><th>Bron</th><th>Partij</th><th>Termijn</th><th>Status</th><th></th></tr></thead><tbody id="aBody"></tbody></table>
+  <div class="seg" id="aView" role="group" aria-label="Weergave"><button type="button" data-w="partij">Per partij</button><button type="button" data-w="datum">Op datum</button></div>
+  <div class="chips filters small" id="aFilt"></div>
+  <p class="note" id="aHint" hidden>Korte lijst op termijn. Tik op "Per partij" om acties af te ronden.</p>
+  <div id="aList"></div>
  </section>
 
  <!-- ONDERAANNEMERS -->
@@ -493,13 +513,37 @@ $('lmraAgain').addEventListener('click',()=>{$('lmraForm').reset();$('lmraForm')
 /* ACTIES */
 let filt='Alle';
 const fl=['Alle','Over tijd','Open','Gereed / gesloten'];
+let aView='partij';
+function item(a,showSub){
+ const k=over(a)?'bad':openA(a)?'warn':'ok';
+ const due=over(a)?(-a.d)+(a.d===-1?' dag':' dagen')+' te laat':openA(a)?(a.d===0?'vandaag':'vóór '+fmt(addD(a.d))):a.st.startsWith('Gereed')?'gereed':'gesloten';
+ const meta=[a.id,showSub?a.s:null,a.b,a.st==='In uitvoering'?'in uitvoering':null].filter(Boolean).map(esc).join(' · ');
+ return `<div class="it"><div><div class="meta">${meta}</div><div>${esc(a.x)}</div></div><div class="side"><span class="tag ${k}">${esc(due)}</span>${openA(a)?`<button class="btn sm" data-a="${esc(a.id)}">Afronden</button>`:''}</div></div>`;
+}
+function line(a){
+ const k=over(a)?'bad':openA(a)?'warn':'ok';
+ return `<div class="ln"><b>${fmt(addD(a.d))}</b><div><div>${esc(a.x)}</div><div class="meta">${esc(a.s)}</div></div><span class="dot ${k}" title="${esc(a.st)}"></span></div>`;
+}
 function renderActies(){
+ document.querySelectorAll('#aView button').forEach(b=>b.classList.toggle('on',b.dataset.w===aView));
+ $('aHint').hidden=aView!=='datum';
  $('aFilt').innerHTML=fl.map(f=>`<button type="button" data-f="${esc(f)}" class="${f===filt?'on':''}">${esc(f)}${f==='Over tijd'?' ('+st.act.filter(over).length+')':''}</button>`).join('');
- const L=st.act.filter(a=>filt==='Alle'||filt==='Over tijd'&&over(a)||filt==='Open'&&openA(a)||filt==='Gereed / gesloten'&&!openA(a));
- $('aBody').innerHTML=L.map(a=>{const k=over(a)?'bad':openA(a)?'warn':'ok';return `<tr><td>${esc(a.id)}</td><td>${esc(a.x)}</td><td class="note">${esc(a.b)}</td><td>${esc(a.s)}</td><td>${fmt(addD(a.d))}${over(a)?' <span class="tag bad">over tijd</span>':''}</td><td><span class="tag ${k}">${esc(a.st)}</span></td><td>${openA(a)?`<button class="btn sm" data-a="${esc(a.id)}">Afronden</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="note">Geen acties in deze selectie.</td></tr>';
+ const L=st.act.filter(a=>filt==='Alle'||filt==='Over tijd'&&over(a)||filt==='Open'&&openA(a)||filt==='Gereed / gesloten'&&!openA(a)).slice().sort((a,b)=>(openA(b)-openA(a))||a.d-b.d);
+ if(!L.length){$('aList').innerHTML='<p class="note">Geen acties in deze selectie.</p>';return}
+ if(aView==='partij'){
+  const names=[...new Set(L.map(a=>a.s))];
+  const cnt=n=>({o:L.filter(a=>a.s===n&&openA(a)).length,l:L.filter(a=>a.s===n&&over(a)).length,t:L.filter(a=>a.s===n).length});
+  names.sort((x,y)=>{const a=cnt(x),b=cnt(y);return b.l-a.l||b.o-a.o||x.localeCompare(y)});
+  $('aList').innerHTML=names.map(n=>{const c=cnt(n);const sum=[c.o?c.o+' open':'',c.l?c.l+' te laat':'',!c.o?c.t+' afgerond':''].filter(Boolean).join(' · ');
+   return `<details class="grp"${c.o?' open':''}><summary><span class="dot ${c.l?'bad':c.o?'warn':'ok'}" style="margin-top:0"></span><span>${esc(n)}</span><span class="note">${esc(sum)}</span></summary>${L.filter(a=>a.s===n).map(a=>item(a,false)).join('')}</details>`}).join('');
+ }else{
+  const B=[['Te laat',a=>over(a)],['Vandaag',a=>openA(a)&&a.d===0],['Komende 7 dagen',a=>openA(a)&&a.d>0&&a.d<=7],['Later',a=>openA(a)&&a.d>7],['Afgerond',a=>!openA(a)]];
+  $('aList').innerHTML=B.map(([t,f])=>{const g=L.filter(f);return g.length?`<div class="grp"><div class="gh"><span>${esc(t)}</span><span class="note">${g.length}</span></div>${g.map(line).join('')}</div>`:''}).join('');
+ }
 }
 $('aFilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;renderActies()}});
-$('aBody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=st.act.find(x=>x.id===b.dataset.a);a.st='Gereed, wacht op controle';save();render();toast(a.id+' gereed gemeld. De safety officer controleert het.')});
+$('aView').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){aView=b.dataset.w;renderActies()}});
+$('aList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const a=st.act.find(x=>x.id===b.dataset.a);a.st='Gereed, wacht op controle';save();render();toast(a.id+' gereed gemeld. De safety officer controleert het.')});
 
 /* ONDERAANNEMERS */
 function renderSubs(){
