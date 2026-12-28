@@ -137,7 +137,7 @@ textarea{min-height:96px;resize:vertical}
 .grp[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .gh .note,summary .note{font-weight:400;margin-left:auto}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 14px;border-top:1px solid var(--line);align-items:start}
-.ln{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:start;font-size:15px}
+.ln{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:start;font-size:15px}
 .ln b{font-weight:600;white-space:nowrap}
 .ln .meta{font-size:13px;color:var(--mute)}
 .ln .dot{margin-top:5px}
@@ -283,10 +283,10 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
  <!-- ACTIES -->
  <section class="view" id="v-acties">
   <h1>Acties</h1>
-  <p class="note" style="margin-top:6px">Alle acties uit meldingen, inspecties, LMRA's en audits van de opdrachtgever op één plek.</p>
+  <p class="note" style="margin-top:6px">Een actie is een taak om iets op te lossen, met een <b>deadline</b>. Acties komen uit meldingen, inspecties, LMRA's en audits van de opdrachtgever. De meldingen zelf vind je onder <a href="#meldingen" style="color:inherit">Meldingen</a>.</p>
   <div class="seg" id="aView" role="group" aria-label="Weergave"><button type="button" data-w="partij">Per partij</button><button type="button" data-w="datum">Op datum</button></div>
   <div class="chips filters small" id="aFilt"></div>
-  <p class="note" id="aHint" hidden>Korte lijst op termijn. Tik op "Per partij" om acties af te ronden.</p>
+  <p class="note" id="aHint" hidden>Korte lijst, gesorteerd op deadline. Tik op "Per partij" om acties af te ronden.</p>
   <div id="aList"></div>
  </section>
 
@@ -547,7 +547,7 @@ function item(a,showSub){
 }
 function line(a){
  const k=over(a)?'bad':openA(a)?'warn':'ok';
- return `<div class="ln"><b>${fmt(addD(a.d))}</b><div><div>${esc(a.x)}</div><div class="meta">${esc(a.s)}</div></div><span class="dot ${k}" title="${esc(a.st)}"></span></div>`;
+ return `<div class="ln"><b>${openA(a)&&!over(a)?'vóór ':''}${fmt(addD(a.d))}</b><div><div>${esc(a.x)}</div><div class="meta">${esc(a.s)}</div></div><span class="dot ${k}" title="${esc(a.st)}"></span></div>`;
 }
 function renderActies(){
  document.querySelectorAll('#aView button').forEach(b=>b.classList.toggle('on',b.dataset.w===aView));
@@ -562,7 +562,7 @@ function renderActies(){
   $('aList').innerHTML=names.map(n=>{const c=cnt(n);const sum=[c.o?c.o+' open':'',c.l?c.l+' te laat':'',!c.o?c.t+' afgerond':''].filter(Boolean).join(' · ');
    return `<details class="grp"${c.o?' open':''}><summary><span class="dot ${c.l?'bad':c.o?'warn':'ok'}" style="margin-top:0"></span><span>${esc(n)}</span><span class="note">${esc(sum)}</span></summary>${L.filter(a=>a.s===n).map(a=>item(a,false)).join('')}</details>`}).join('');
  }else{
-  const B=[['Te laat',a=>over(a)],['Vandaag',a=>openA(a)&&a.d===0],['Komende 7 dagen',a=>openA(a)&&a.d>0&&a.d<=7],['Later',a=>openA(a)&&a.d>7],['Afgerond',a=>!openA(a)]];
+  const B=[['Deadline verstreken',a=>over(a)],['Deadline vandaag',a=>openA(a)&&a.d===0],['Deadline in de komende 7 dagen',a=>openA(a)&&a.d>0&&a.d<=7],['Deadline later',a=>openA(a)&&a.d>7],['Afgerond',a=>!openA(a)]];
   $('aList').innerHTML=B.map(([t,f])=>{const g=L.filter(f);return g.length?`<div class="grp"><div class="gh"><span>${esc(t)}</span><span class="note">${g.length}</span></div>${g.map(line).join('')}</div>`:''}).join('');
  }
 }
