@@ -107,6 +107,13 @@ textarea{min-height:96px;resize:vertical}
 .ai dt{color:var(--mute)}.ai dd{margin:0}
 .done{text-align:center;padding:30px 10px}
 .done b{display:block;font:800 52px Archivo,sans-serif;color:var(--acc)}
+.f.err input[type=text],.f.err textarea{border:2px solid var(--bad)}
+.f.err .chips label{border-color:var(--bad)}
+.f.err input:focus-visible,.f.err textarea:focus-visible{outline-color:var(--bad)}
+.errmsg{color:var(--bad);font-size:15px;font-weight:600;margin-top:6px}
+.q .errmsg{grid-column:1/-1;margin-top:0}
+.q.err{box-shadow:inset 4px 0 0 var(--bad);padding-left:12px}
+.req-m{color:var(--bad)}
 .q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .yn{display:flex;gap:6px}
 .yn label{border:1px solid var(--line);border-radius:8px;min-width:56px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600}
@@ -191,9 +198,9 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
   <div class="phone">
    <form id="meldForm">
     <h1 style="font-size:30px;margin-bottom:6px">Melden</h1>
-    <p class="note" style="margin-bottom:18px">Doel: klaar binnen een minuut. Werkt in de echte app ook zonder bereik.</p>
+    <p class="note" style="margin-bottom:18px">Doel: klaar binnen een minuut. Werkt in de echte app ook zonder bereik. Velden met <span class="req-m">*</span> zijn verplicht.</p>
     <div class="f photo"><label for="mPhoto"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="4"/></svg>Foto of video maken<input type="file" accept="image/*,video/*" multiple id="mPhoto"></label><div class="thumbs" id="mPrev"></div></div>
-    <div class="f"><span class="lbl">Wat wil je melden?</span>
+    <div class="f"><span class="lbl">Wat wil je melden?<span class="req-m"> *</span></span>
      <div class="chips" id="mType">
       <label><input type="radio" name="mtype" value="Onveilige situatie" id="mt1"><span>Onveilige situatie</span></label>
       <label><input type="radio" name="mtype" value="Onveilige handeling" id="mt2"><span>Onveilige handeling</span></label>
@@ -205,7 +212,7 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
      </div>
      <input type="text" id="mOther" placeholder="Omschrijf zelf het soort melding" aria-label="Soort melding (anders)" style="margin-top:10px" hidden>
     </div>
-    <div class="f"><label for="mText">Wat zie je?</label>
+    <div class="f"><label for="mText">Wat zie je?<span class="req-m"> *</span></label>
      <div class="ta"><textarea id="mText" placeholder="Bijv. leuning ontbreekt op de tweede lift van de steiger"></textarea><button type="button" class="mic" id="mic" aria-label="Inspreken"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
     </div>
     <div class="f"><label for="mLoc">Waar?</label>
@@ -228,13 +235,13 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
   <div class="phone">
    <form id="lmraForm">
     <h1 style="font-size:30px;margin-bottom:6px">LMRA</h1>
-    <p class="note" style="margin-bottom:18px">Last-minute risicoanalyse vóór de start van het werk. Bij elke vraag betekent <b>ja</b>: veilig. Eén keer <b>nee</b>: niet beginnen.</p>
-    <div class="f"><label for="lTask">Taak</label><input type="text" id="lTask" value="Kabeltracé trekken boven laadperron"></div>
-    <div class="f"><label for="lPtw">Werkvergunning opdrachtgever (nummer)</label><input type="text" id="lPtw" placeholder="Bijv. WV-2026-1187"></div>
+    <p class="note" style="margin-bottom:18px">Last-minute risicoanalyse vóór de start van het werk. Bij elke vraag betekent <b>ja</b>: veilig. Eén keer <b>nee</b>: niet beginnen. Velden met <span class="req-m">*</span> zijn verplicht.</p>
+    <div class="f"><label for="lTask">Taak<span class="req-m"> *</span></label><input type="text" id="lTask" value="Kabeltracé trekken boven laadperron"></div>
+    <div class="f"><label for="lPtw">Werkvergunning opdrachtgever (nummer)<span class="req-m"> *</span></label><input type="text" id="lPtw" placeholder="Bijv. WV-2026-1187"></div>
     <div class="f"><label for="lSub">Ploeg / partij</label><select id="lSub"></select></div>
     <div id="lQs"></div>
     <div class="stop" id="stop">STOP. Begin niet aan het werk. Overleg eerst met je leidinggevende. Er wordt automatisch een actie aangemaakt.</div>
-    <div class="f" style="margin-top:16px"><label for="lTeam">Wie doen er mee? (namen)</label><input type="text" id="lTeam" placeholder="Bijv. Jan, Pieter, Ali"></div>
+    <div class="f" style="margin-top:16px"><label for="lTeam">Wie doen er mee? (namen)<span class="req-m"> *</span></label><input type="text" id="lTeam" placeholder="Bijv. Jan, Pieter, Ali"></div>
     <button class="btn pri" style="width:100%">LMRA afronden</button>
    </form>
    <div class="done" id="lmraDone" hidden><b id="lmraRes"></b><p id="lmraMsg" style="margin:10px 0 20px"></p><button class="btn" id="lmraAgain">Nieuwe LMRA</button></div>
@@ -417,12 +424,26 @@ function ai(){
   ${type!=='Positieve observatie'?`<dt>Actie</dt><dd>${esc(act)}</dd>`:''}</dl>`;
  return client;
 }
+const clearErr=w=>{w.classList.remove('err');w.querySelector(':scope>.errmsg')?.remove()};
+const setErr=(w,msg)=>{w.classList.add('err');let m=w.querySelector(':scope>.errmsg');if(!m){m=document.createElement('p');m.className='errmsg';w.append(m)}m.textContent=msg};
+const wrap=el=>el.closest('.q,.f');
+function check(rules,form){
+ form.querySelectorAll('.err').forEach(clearErr);
+ const bad=rules.filter(([el,ok,msg])=>{if(!ok){setErr(wrap(el),msg);return true}});
+ if(!bad.length)return true;
+ const w=wrap(bad[0][0]);
+ w.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ const f=bad[0][0].matches('input[type=text],textarea')?bad[0][0]:null;f?.focus({preventScroll:true});
+ toast(bad.length===1?'Vul het rood gemarkeerde veld in':'Vul de '+bad.length+' rood gemarkeerde velden in');
+ return false;
+}
+for(const id of ['meldForm','lmraForm'])$(id).addEventListener('input',e=>{const w=wrap(e.target);if(w?.classList.contains('err'))clearErr(w)});
+for(const id of ['meldForm','lmraForm'])$(id).addEventListener('change',e=>{const w=wrap(e.target);if(w?.classList.contains('err'))clearErr(w)});
 $('meldForm').addEventListener('submit',e=>{
  e.preventDefault();
  let type=document.querySelector('input[name=mtype]:checked')?.value;
- if(!type){toast('Kies eerst wat je wilt melden');return}
- if(type==='Anders'){if(!$('mOther').value.trim()){toast('Vul in wat voor soort melding het is');$('mOther').focus();return}type='Anders: '+$('mOther').value.trim()}
- if($('mText').value.trim().length<3){toast('Schrijf kort op wat je ziet');return}
+ if(!check([[$('mType'),!!type,'Kies wat je wilt melden.'],[$('mOther'),type!=='Anders'||!!$('mOther').value.trim(),'Vul in wat voor soort melding het is.'],[$('mText'),$('mText').value.trim().length>=3,'Schrijf kort op wat je ziet.']],$('meldForm')))return;
+ if(type==='Anders')type='Anders: '+$('mOther').value.trim();
  const client=ai();
  const secs=Math.max(1,Math.round((Date.now()-(t0||Date.now()))/1000));
  const n=417+st.meld.length+1;
@@ -434,7 +455,7 @@ $('meldForm').addEventListener('submit',e=>{
  $('doneClient').textContent=client?'De opdrachtgever wordt automatisch op de hoogte gebracht.':'';
  $('meldForm').hidden=true;$('meldDone').hidden=false;render();
 });
-$('again').addEventListener('click',()=>{$('meldForm').reset();$('mPrev').innerHTML='';$('mOther').hidden=true;$('aiBox').hidden=true;t0=null;$('meldForm').hidden=false;$('meldDone').hidden=true});
+$('again').addEventListener('click',()=>{$('meldForm').reset();$('meldForm').querySelectorAll('.err').forEach(clearErr);$('mPrev').innerHTML='';$('mOther').hidden=true;$('aiBox').hidden=true;t0=null;$('meldForm').hidden=false;$('meldDone').hidden=true});
 
 /* LMRA */
 const qs=[
@@ -453,18 +474,21 @@ const anyNee=()=>qs.some((q,i)=>document.querySelector(`input[name=lq${i}]:check
 $('lmraForm').addEventListener('change',()=>$('stop').classList.toggle('show',anyNee()));
 $('lmraForm').addEventListener('submit',e=>{
  e.preventDefault();
- const answered=qs.filter((q,i)=>document.querySelector(`input[name=lq${i}]:checked`)).length;
- if(answered<qs.length){toast('Beantwoord alle '+qs.length+' vragen');return}
+ const v=id=>$(id).value.trim();
+ const rules=[[$('lTask'),!!v('lTask'),'Vul de taak in.'],[$('lPtw'),!!v('lPtw'),'Vul het werkvergunningnummer van de opdrachtgever in. Zonder werkvergunning mag je niet beginnen.']];
+ qs.forEach((q,i)=>{const el=$('lq'+i+'j');rules.push([el,!!document.querySelector(`input[name=lq${i}]:checked`),'Beantwoord deze vraag.'])});
+ rules.push([$('lTeam'),!!v('lTeam'),'Vul in wie er meedoen.']);
+ if(!check(rules,$('lmraForm')))return;
  const nee=anyNee();
  st.lmraToday=(st.lmraToday??41)+1;
  if(nee)st.act.unshift({id:'A-'+(128+st.act.length-baseAct.length),x:'LMRA gestopt: '+$('lTask').value,b:'LMRA',s:$('lSub').value,d:0,st:'Open'});
  save();
  $('lmraRes').textContent=nee?'Werk gestopt':'Veilig starten';
  $('lmraRes').style.color=nee?'var(--bad)':'var(--ok)';
- $('lmraMsg').textContent=nee?'Je leidinggevende krijgt direct een bericht. Er is een actie aangemaakt.':($('lPtw').value?'LMRA opgeslagen bij werkvergunning '+$('lPtw').value+'.':'LMRA opgeslagen. Let op: er is geen werkvergunningnummer ingevuld.');
+ $('lmraMsg').textContent=nee?'Je leidinggevende krijgt direct een bericht. Er is een actie aangemaakt.':'LMRA opgeslagen bij werkvergunning '+$('lPtw').value.trim()+'.';
  $('lmraForm').hidden=true;$('lmraDone').hidden=false;render();
 });
-$('lmraAgain').addEventListener('click',()=>{$('lmraForm').reset();$('stop').classList.remove('show');$('lmraForm').hidden=false;$('lmraDone').hidden=true});
+$('lmraAgain').addEventListener('click',()=>{$('lmraForm').reset();$('lmraForm').querySelectorAll('.err').forEach(clearErr);$('stop').classList.remove('show');$('lmraForm').hidden=false;$('lmraDone').hidden=true});
 
 /* ACTIES */
 let filt='Alle';
