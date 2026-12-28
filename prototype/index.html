@@ -237,7 +237,8 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
     </div>
     <div class="f"><label for="mLoc">Waar?</label>
      <select id="mLoc"><option>Bouwveld B – algemeen</option><option>Cleanroom-zone C2 (GMP)</option><option>Steiger noordgevel</option><option>Laadperron hal 3</option><option>Technische ruimte dak</option></select></div>
-    <div class="f"><div class="chips"><label><input type="checkbox" id="mAnon"><span>Anoniem melden</span></label></div><p class="note" id="mAnonNote" style="margin-top:6px" hidden>Je naam en partij worden niet opgeslagen. De safety officer bekijkt de melding.</p></div>
+    <div class="f"><span class="lbl">Hoe wil je melden?</span><div class="chips" id="mWho"><label><input type="radio" name="mwho" value="naam" id="mw1" checked><span>Met mijn naam</span></label><label><input type="radio" name="mwho" value="anoniem" id="mw2"><span>Anoniem</span></label></div><p class="note" id="mAnonNote" style="margin-top:6px" hidden>Je naam en partij worden niet opgeslagen. De safety officer bekijkt de melding.</p></div>
+    <div class="f" id="mNameF"><label for="mName">Je naam<span class="req-m"> *</span></label><input type="text" id="mName" autocomplete="name" placeholder="Voor- en achternaam"></div>
     <div class="f" id="mSubF"><label for="mSub">Welke partij is betrokken?</label><select id="mSub"></select></div>
     <div class="f"><span class="lbl">Direct iets gedaan?</span>
      <div class="chips"><label><input type="radio" name="mdirect" value="ja" id="md1"><span>Ja, opgelost of afgezet</span></label><label><input type="radio" name="mdirect" value="nee" id="md2"><span>Nee</span></label></div></div>
@@ -437,7 +438,9 @@ const startT=()=>{if(!t0)t0=Date.now()};
 $('meldForm').addEventListener('input',()=>{startT();ai()});
 $('meldForm').addEventListener('change',()=>{startT();ai()});
 $('mPhoto').addEventListener('change',e=>{for(const f of e.target.files){const u=URL.createObjectURL(f),el=document.createElement(f.type.startsWith('video')?'video':'img');el.src=u;if(el.tagName==='VIDEO'){el.muted=true;el.playsInline=true;el.controls=true}else el.alt='Toegevoegde foto';$('mPrev').append(el)}toast(e.target.files.length+' bestand(en) toegevoegd')});
-$('mAnon').addEventListener('change',()=>{const a=$('mAnon').checked;$('mSubF').hidden=a;$('mAnonNote').hidden=!a});
+const isAnon=()=>$('mw2').checked;
+const whoToggle=()=>{const a=isAnon();$('mSubF').hidden=a;$('mNameF').hidden=a;$('mAnonNote').hidden=!a;if(a)[$('mNameF')].forEach(clearErr)};
+$('mWho').addEventListener('change',whoToggle);
 const otherToggle=()=>{const on=document.querySelector('input[name=mtype]:checked')?.value==='Anders';$('mOther').hidden=!on;if(on&&document.activeElement?.id==='mt7')$('mOther').focus()};
 $('mType').addEventListener('change',otherToggle);
 function ai(){
@@ -482,13 +485,13 @@ for(const id of ['meldForm','lmraForm'])$(id).addEventListener('change',e=>{cons
 $('meldForm').addEventListener('submit',e=>{
  e.preventDefault();
  let type=document.querySelector('input[name=mtype]:checked')?.value;
- if(!check([[$('mType'),!!type,'Kies wat je wilt melden.'],[$('mOther'),type!=='Anders'||!!$('mOther').value.trim(),'Vul in wat voor soort melding het is.'],[$('mText'),$('mText').value.trim().length>=3,'Schrijf kort op wat je ziet.']],$('meldForm')))return;
+ if(!check([[$('mType'),!!type,'Kies wat je wilt melden.'],[$('mOther'),type!=='Anders'||!!$('mOther').value.trim(),'Vul in wat voor soort melding het is.'],[$('mText'),$('mText').value.trim().length>=3,'Schrijf kort op wat je ziet.'],[$('mName'),isAnon()||!!$('mName').value.trim(),'Vul je naam in, of kies Anoniem.']],$('meldForm')))return;
  if(type==='Anders')type='Anders: '+$('mOther').value.trim();
  const client=ai();
  const secs=Math.max(1,Math.round((Date.now()-(t0||Date.now()))/1000));
  const n=417+st.meld.length+1;
- const anon=$('mAnon').checked,who=anon?null:$('mSub').value;
- st.meld.unshift({id:'M-0'+n,t:type,x:$('mText').value.trim(),s:who,d:0});
+ const anon=isAnon(),who=anon?null:$('mSub').value;
+ st.meld.unshift({id:'M-0'+n,t:type,x:$('mText').value.trim(),s:who,n:anon?null:$('mName').value.trim(),d:0});
  if(type!=='Positieve observatie'&&document.querySelector('input[name=mdirect]:checked')?.value!=='ja'){
   st.act.unshift({id:'A-'+(128+st.act.length-baseAct.length),x:'Opvolgen: '+$('mText').value.trim().slice(0,70),b:'Melding M-0'+n+(anon?' (anoniem)':''),s:who||HA,d:2,st:'Open'})}
  save();
@@ -496,7 +499,7 @@ $('meldForm').addEventListener('submit',e=>{
  $('doneClient').textContent=client?'De opdrachtgever wordt automatisch op de hoogte gebracht.':'';
  $('meldForm').hidden=true;$('meldDone').hidden=false;render();
 });
-$('again').addEventListener('click',()=>{$('meldForm').reset();$('meldForm').querySelectorAll('.err').forEach(clearErr);$('mPrev').innerHTML='';$('mOther').hidden=true;$('mSubF').hidden=false;$('mAnonNote').hidden=true;$('aiBox').hidden=true;t0=null;$('meldForm').hidden=false;$('meldDone').hidden=true});
+$('again').addEventListener('click',()=>{$('meldForm').reset();$('meldForm').querySelectorAll('.err').forEach(clearErr);$('mPrev').innerHTML='';$('mOther').hidden=true;whoToggle();$('aiBox').hidden=true;t0=null;$('meldForm').hidden=false;$('meldDone').hidden=true});
 
 /* LMRA */
 const qs=[
@@ -608,7 +611,7 @@ const views=['overzicht','melden','lmra','meldingen','acties','onderaannemers','
 const names={overzicht:'Overzicht',melden:'Melden',lmra:'LMRA',meldingen:'Meldingen',acties:'Acties',onderaannemers:'Onderaannemers',rapport:'Rapport opdrachtgever'};
 let mView='partij',mFilt='Alle';
 const mfl=[['Alle',()=>true],['Incident / bijna-ongeval',x=>/Incident|Bijna/.test(x.t)],['Onveilig',x=>/Onveilig/.test(x.t)],['Milieu',x=>x.t==='Milieu'],['Positief',x=>/Positieve/.test(x.t)],['Anoniem',x=>!x.s]];
-function mItem(x,showP){return `<div class="mrow it2"><div class="mhead"><span class="tag ${tagCls(x.t)}">${esc(x.t)}</span><span class="note">${dagen(x.d)}</span></div><div>${esc(x.x)}</div><div class="note">${esc(x.id)}${showP?' · '+esc(party(x)):''}</div></div>`}
+function mItem(x,showP){return `<div class="mrow it2"><div class="mhead"><span class="tag ${tagCls(x.t)}">${esc(x.t)}</span><span class="note">${dagen(x.d)}</span></div><div>${esc(x.x)}</div><div class="note">${esc(x.id)}${showP?' · '+esc(party(x)):''}${x.n?' · gemeld door '+esc(x.n):''}</div></div>`}
 function renderMeldingen(){
  document.querySelectorAll('#mView button').forEach(b=>b.classList.toggle('on',b.dataset.w===mView));
  const all=allMeld();
@@ -621,7 +624,7 @@ function renderMeldingen(){
    return `<details class="grp" open><summary><span class="dot ${serious?'bad':'warn'}" style="margin-top:0"></span><span>${esc(n)}</span><span class="note">${g.length} melding${g.length===1?'':'en'}</span></summary>${n==='Anoniem'?'<p class="note" style="padding:10px 14px 0">Melder en partij zijn niet bekend.</p>':''}${g.map(x=>mItem(x,false)).join('')}</details>`}).join('');
  }else{
   const B=[['Vandaag',x=>x.d===0],['Gisteren',x=>x.d===-1],['Afgelopen 7 dagen',x=>x.d<-1&&x.d>=-7],['Eerder',x=>x.d<-7]];
-  $('mList').innerHTML=B.map(([t,f])=>{const g=L.filter(f);return g.length?`<div class="grp"><div class="gh"><span>${esc(t)}</span><span class="note">${g.length}</span></div>${g.map(x=>`<div class="ln"><b>${fmt(addD(x.d))}</b><div><div>${esc(x.x)}</div><div class="meta">${esc(x.t)} · ${esc(party(x))}</div></div><span class="dot ${tagCls(x.t)}"></span></div>`).join('')}</div>`:''}).join('');
+  $('mList').innerHTML=B.map(([t,f])=>{const g=L.filter(f);return g.length?`<div class="grp"><div class="gh"><span>${esc(t)}</span><span class="note">${g.length}</span></div>${g.map(x=>`<div class="ln"><b>${fmt(addD(x.d))}</b><div><div>${esc(x.x)}</div><div class="meta">${esc(x.t)} · ${esc(party(x))}${x.n?' · '+esc(x.n):''}</div></div><span class="dot ${tagCls(x.t)}"></span></div>`).join('')}</div>`:''}).join('');
  }
 }
 $('mView').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){mView=b.dataset.w;renderMeldingen()}});
