@@ -16,6 +16,7 @@
 --ok:light-dark(#1f7a55,#4cc08c);--warn:light-dark(#b87300,#f0b440);--bad:light-dark(#c4362a,#ff7a6e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0}
@@ -89,10 +90,12 @@ textarea{min-height:96px;resize:vertical}
 .ta{position:relative}
 .mic{position:absolute;right:8px;bottom:8px;border:0;border-radius:50%;width:44px;height:44px;background:var(--panel);display:none;align-items:center;justify-content:center}
 .mic.show{display:flex}.mic.rec{background:var(--bad);color:#fff}
-.photo{display:flex;align-items:center;gap:12px}
-.photo label{border:1px dashed var(--mute);border-radius:10px;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
-.photo input{position:absolute;opacity:0;width:1px}
-.photo img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.photo>label{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:2px solid var(--acc);border-radius:14px;font-weight:600;font-size:17px;cursor:pointer;background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.photo>label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.thumbs img,.thumbs video{width:84px;height:84px;object-fit:cover;border-radius:10px;background:var(--panel)}
+.thumbs:empty{display:none}
 .ai{border-left:4px solid var(--acc);background:var(--panel);border-radius:0 10px 10px 0;padding:12px 14px;margin:6px 0 18px;font-size:15px}
 .ai h3{font-size:15px;margin-bottom:6px}
 .ai dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0}
@@ -119,8 +122,10 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .tabs{display:none}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 .toast.show{opacity:1}
-.stars{display:flex;gap:6px}
-.stars label{border:1px solid var(--line);border-radius:8px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600}
+.stars{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
+.stars label{border:1px solid var(--line);border-radius:10px;min-height:64px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;line-height:1.2}
+.stars label b{font:800 20px Archivo,sans-serif}
+.stars label small{font-size:13px;margin-top:2px}
 .stars input{position:absolute;opacity:0;pointer-events:none}
 .stars label:has(input:checked){background:var(--side);color:var(--sideink);border-color:var(--side)}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -181,6 +186,7 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
    <form id="meldForm">
     <h1 style="font-size:30px;margin-bottom:6px">Melden</h1>
     <p class="note" style="margin-bottom:18px">Doel: klaar binnen een minuut. Werkt in de echte app ook zonder bereik.</p>
+    <div class="f photo"><label for="mPhoto"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="4"/></svg>Foto of video maken<input type="file" accept="image/*,video/*" multiple id="mPhoto"></label><div class="thumbs" id="mPrev"></div></div>
     <div class="f"><span class="lbl">Wat wil je melden?</span>
      <div class="chips" id="mType">
       <label><input type="radio" name="mtype" value="Onveilige situatie" id="mt1"><span>Onveilige situatie</span></label>
@@ -189,9 +195,10 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
       <label><input type="radio" name="mtype" value="Incident / letsel" id="mt4"><span>Incident / letsel</span></label>
       <label><input type="radio" name="mtype" value="Milieu" id="mt5"><span>Milieu</span></label>
       <label><input type="radio" name="mtype" value="Positieve observatie" id="mt6"><span>Positieve observatie</span></label>
+      <label><input type="radio" name="mtype" value="Anders" id="mt7"><span>Anders…</span></label>
      </div>
+     <input type="text" id="mOther" placeholder="Omschrijf zelf het soort melding" aria-label="Soort melding (anders)" style="margin-top:10px" hidden>
     </div>
-    <div class="f photo"><label for="mPhoto">Foto toevoegen</label><input type="file" accept="image/*" id="mPhoto"><img id="mPrev" alt="" hidden></div>
     <div class="f"><label for="mText">Wat zie je?</label>
      <div class="ta"><textarea id="mText" placeholder="Bijv. leuning ontbreekt op de tweede lift van de steiger"></textarea><button type="button" class="mic" id="mic" aria-label="Inspreken"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
     </div>
@@ -215,7 +222,7 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
   <div class="phone">
    <form id="lmraForm">
     <h1 style="font-size:30px;margin-bottom:6px">LMRA</h1>
-    <p class="note" style="margin-bottom:18px">Last-minute risicoanalyse vóór de start van het werk.</p>
+    <p class="note" style="margin-bottom:18px">Last-minute risicoanalyse vóór de start van het werk. Bij elke vraag betekent <b>ja</b>: veilig. Eén keer <b>nee</b>: niet beginnen.</p>
     <div class="f"><label for="lTask">Taak</label><input type="text" id="lTask" value="Kabeltracé trekken boven laadperron"></div>
     <div class="f"><label for="lPtw">Werkvergunning opdrachtgever (nummer)</label><input type="text" id="lPtw" placeholder="Bijv. WV-2026-1187"></div>
     <div class="f"><label for="lSub">Ploeg / partij</label><select id="lSub"></select></div>
@@ -268,8 +275,8 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
     <p class="note" style="margin-bottom:18px">Eerlijke feedback helpt het meest, juist ook als iets niet werkt.</p>
     <div class="f"><label for="fScreen">Over welk scherm?</label>
      <select id="fScreen"><option>Algemeen</option><option>Overzicht</option><option>Melden</option><option>LMRA</option><option>Acties</option><option>Onderaannemers</option><option>Rapport opdrachtgever</option></select></div>
-    <div class="f"><span class="lbl">Hoe bruikbaar is dit in jouw werk? (1 = niet, 5 = heel erg)</span>
-     <div class="stars"><label><input type="radio" name="fscore" value="1" id="fs1">1</label><label><input type="radio" name="fscore" value="2" id="fs2">2</label><label><input type="radio" name="fscore" value="3" id="fs3">3</label><label><input type="radio" name="fscore" value="4" id="fs4">4</label><label><input type="radio" name="fscore" value="5" id="fs5">5</label></div></div>
+    <div class="f"><span class="lbl">Hoe bruikbaar is dit in jouw werk?</span><p class="note" style="margin-bottom:8px">1 is het laagst, 5 het hoogst.</p>
+     <div class="stars"><label><input type="radio" name="fscore" value="1" id="fs1"><b>1</b><small>Niet bruikbaar</small></label><label><input type="radio" name="fscore" value="2" id="fs2"><b>2</b><small>Matig</small></label><label><input type="radio" name="fscore" value="3" id="fs3"><b>3</b><small>Redelijk</small></label><label><input type="radio" name="fscore" value="4" id="fs4"><b>4</b><small>Goed</small></label><label><input type="radio" name="fscore" value="5" id="fs5"><b>5</b><small>Zou het morgen gebruiken</small></label></div></div>
     <div class="f"><label for="fUse">Wat zou je morgen al gebruiken?</label><textarea id="fUse"></textarea></div>
     <div class="f"><label for="fMiss">Wat mist er, waardoor je het níet zou gebruiken?</label><textarea id="fMiss"></textarea></div>
     <div class="f"><label for="fDrop">Wat kan weg of is overbodig?</label><textarea id="fDrop"></textarea></div>
@@ -377,7 +384,9 @@ let t0=null;
 const startT=()=>{if(!t0)t0=Date.now()};
 $('meldForm').addEventListener('input',()=>{startT();ai()});
 $('meldForm').addEventListener('change',()=>{startT();ai()});
-$('mPhoto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('mPrev').src=r.result;$('mPrev').hidden=false};r.readAsDataURL(f)});
+$('mPhoto').addEventListener('change',e=>{for(const f of e.target.files){const u=URL.createObjectURL(f),el=document.createElement(f.type.startsWith('video')?'video':'img');el.src=u;if(el.tagName==='VIDEO'){el.muted=true;el.playsInline=true;el.controls=true}else el.alt='Toegevoegde foto';$('mPrev').append(el)}toast(e.target.files.length+' bestand(en) toegevoegd')});
+const otherToggle=()=>{const on=document.querySelector('input[name=mtype]:checked')?.value==='Anders';$('mOther').hidden=!on;if(on&&document.activeElement?.id==='mt7')$('mOther').focus()};
+$('mType').addEventListener('change',otherToggle);
 function ai(){
  const type=document.querySelector('input[name=mtype]:checked')?.value,tx=$('mText').value.toLowerCase(),loc=$('mLoc').value;
  if(!type&&tx.length<8){$('aiBox').hidden=true;return}
@@ -404,8 +413,9 @@ function ai(){
 }
 $('meldForm').addEventListener('submit',e=>{
  e.preventDefault();
- const type=document.querySelector('input[name=mtype]:checked')?.value;
+ let type=document.querySelector('input[name=mtype]:checked')?.value;
  if(!type){toast('Kies eerst wat je wilt melden');return}
+ if(type==='Anders'){if(!$('mOther').value.trim()){toast('Vul in wat voor soort melding het is');$('mOther').focus();return}type='Anders: '+$('mOther').value.trim()}
  if($('mText').value.trim().length<3){toast('Schrijf kort op wat je ziet');return}
  const client=ai();
  const secs=Math.max(1,Math.round((Date.now()-(t0||Date.now()))/1000));
@@ -418,10 +428,10 @@ $('meldForm').addEventListener('submit',e=>{
  $('doneClient').textContent=client?'De opdrachtgever wordt automatisch op de hoogte gebracht.':'';
  $('meldForm').hidden=true;$('meldDone').hidden=false;render();
 });
-$('again').addEventListener('click',()=>{$('meldForm').reset();$('mPrev').hidden=true;$('aiBox').hidden=true;t0=null;$('meldForm').hidden=false;$('meldDone').hidden=true});
+$('again').addEventListener('click',()=>{$('meldForm').reset();$('mPrev').innerHTML='';$('mOther').hidden=true;$('aiBox').hidden=true;t0=null;$('meldForm').hidden=false;$('meldDone').hidden=true});
 
 /* LMRA */
-const qs=['Weet ik precies wat ik moet doen en wat de risico\'s zijn?','Is de werkvergunning van de opdrachtgever aanwezig en getekend?','Ken ik de GMP-regels voor deze zone (kleding, sluis, materialen)?','Is valgevaar afgedekt (leuning, harnas, afzetting)?','Zijn energiebronnen afgesloten en gelockt (LOTO)?','Heb ik de juiste PBM bij me en aan?','Hinderen andere werkzaamheden in de buurt mijn werk, of andersom?','Weet ik wat ik moet doen bij een noodsituatie (verzamelplaats, alarmnummer)?'];
+const qs=['Weet ik precies wat ik moet doen en wat de risico\'s zijn?','Is de werkvergunning van de opdrachtgever aanwezig en getekend?','Ken ik de GMP-regels voor deze zone (kleding, sluis, materialen)?','Is valgevaar afgedekt (leuning, harnas, afzetting)?','Zijn energiebronnen afgesloten en gelockt (LOTO)?','Heb ik de juiste PBM bij me en aan?','Is de omgeving veilig: hinderen andere werkzaamheden mijn werk níet, en mijn werk die van anderen ook niet?','Weet ik wat ik moet doen bij een noodsituatie (verzamelplaats, alarmnummer)?'];
 $('lQs').innerHTML=qs.map((q,i)=>`<div class="q"><span>${esc(q)}</span><div class="yn"><label><input type="radio" name="lq${i}" value="ja" id="lq${i}j">Ja</label><label><input type="radio" name="lq${i}" value="nee" id="lq${i}n">Nee</label></div></div>`).join('');
 const anyNee=()=>qs.some((q,i)=>document.querySelector(`input[name=lq${i}]:checked`)?.value==='nee');
 $('lmraForm').addEventListener('change',()=>$('stop').classList.toggle('show',anyNee()));
@@ -467,7 +477,7 @@ $('copyRep').addEventListener('click',()=>{navigator.clipboard?.writeText($('rep
 $('okRep').addEventListener('click',()=>toast('Gemarkeerd als gecontroleerd door de safety officer'));
 
 /* FEEDBACK */
-const fbText=()=>{const g=i=>$(i).value.trim();return `Feedback IMS Nexus prototype\nScherm: ${g('fScreen')}\nScore: ${document.querySelector('input[name=fscore]:checked')?.value||'-'}/5\nMorgen gebruiken: ${g('fUse')}\nMist: ${g('fMiss')}\nKan weg: ${g('fDrop')}\nNu: ${g('fNow')}\nNaam: ${g('fName')}`};
+const fbText=()=>{const g=i=>$(i).value.trim();return `Feedback IMS Nexus prototype\nScherm: ${g('fScreen')}\nScore: ${document.querySelector('input[name=fscore]:checked')?.value||'-'}/5 (5 = hoogst)\nMorgen gebruiken: ${g('fUse')}\nMist: ${g('fMiss')}\nKan weg: ${g('fDrop')}\nNu: ${g('fNow')}\nNaam: ${g('fName')}`};
 $('fCopy').addEventListener('click',()=>{navigator.clipboard?.writeText(fbText()).then(()=>toast('Gekopieerd. Plak het in een mail of app-bericht.'),()=>toast('Kopiëren lukt hier niet'))});
 let db=null;
 $('fbForm').addEventListener('submit',async e=>{
